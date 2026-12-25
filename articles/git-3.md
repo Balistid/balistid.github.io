@@ -1,0 +1,81 @@
+title: `actions/checkout` fails with Git 3.0's new default
+date: 2026-12-26
+summary: With SHA-256 as the default, actions/checkout v4, v6 and v7 cannot fetch an ordinary repository, and neither can docker build. One line shows today if your workflow is hit.
+says: You use: `actions/checkout@v7`
+does: Git 3.0 default: `fatal: couldn't find remote ref`
+line: snapped
+
+I switched on the default that Git 3.0 will have and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:
+
+```
+fatal: couldn't find remote ref 19a925c…
+```
+
+That commit exists. The message does not say what is really wrong: git made a new SHA-256 repository and then tried to fetch from an old SHA-1 one.
+
+Nothing is broken today. Git 3.0 is planned for April 2027, [says LWN](https://lwn.net/Articles/1094575/). [Git's own page](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc) gives no date and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and `git clone` is fine because it asks the server first. What breaks is a tool that runs `git init` and then `git fetch`.
+
+Pinning `ubuntu-24.04` does not protect you. GitHub's image [takes git from the git-core PPA](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/install-git.sh), which is newer than Ubuntu's own.
+
+## Test your workflow today
+Put this at the top level of a workflow, on a branch that does not deploy:
+
+```
+env:
+  GIT_DEFAULT_HASH: sha256
+```
+
+If a step fails now, expect the same from Git 3.0. Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, `actions/checkout` reuses it and the test passes without proving anything. Afterwards delete that folder, and the uv cache if you use uv.
+
+The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.
+
+## Repair it
+The same line with `sha1` keeps the old behaviour, also with Git 3.0:
+
+```
+env:
+  GIT_DEFAULT_HASH: sha1
+```
+
+On your own machine, and in a job that runs pre-commit, use this. pre-commit shows a different message, `mismatched algorithms: client sha256; server sha1`. The command needs Git 2.47 or newer:
+
+```
+git config --global init.defaultObjectFormat sha1
+```
+
+With today's Git a job passes with or without the `sha1` line. To see that the line really works, run `git config --global init.defaultObjectFormat sha256` in a step before the checkout. The job should still pass. Then remove that step. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.
+
+Take both out once your tools are ready. Until then your new repositories stay on the older, weaker hash.
+
+If the commit in the message has 64 characters, you have the opposite case. Your repository is a SHA-256 one, and `sha1` does not help.
+
+## Docker builds
+`docker build` with a git address fails too, and there neither line helps, because BuildKit does not pass your settings on to git. This includes [`docker/build-push-action`](https://github.com/docker/build-push-action#git-context) when you give it no `context`, which is how its own first example does it. I ran v7.4.0 that way and it stopped with the same `couldn't find remote ref`.
+
+I [reported it](https://github.com/moby/buildkit/issues/7601) on 24 December, and less than an hour later a maintainer opened [a fix](https://github.com/moby/buildkit/pull/7602). I built it and it works. A builder that has already failed needs `docker buildx prune --all` first, which empties its whole cache. If you cannot wait for the fix, keep the `sha1` line above, run `actions/checkout` first and set `context` to a single dot, the checked out folder. The `.git` folder is then part of the build too, so put `.git` in `.dockerignore`, or a `COPY . .` can carry it into your image. An `ADD` with a git address in the Dockerfile still fails.
+
+## Other CI systems
+Dagger and Jenkins failed when I ran them. For the others I ran only the git commands from their source, with a preview of Git 3.0, and those failed too.
+
+| tool | repair |
+|---|---|
+| GitLab Runner, Azure Pipelines, Tekton | `GIT_DEFAULT_HASH: sha1` for the job |
+| Jenkins | the same variable where Jenkins or its agent is started, not in the Jenkinsfile |
+| Drone, Podman build, Kustomize, vcpkg, west, the Homebrew installer, Bazel up to 9.3.3 | either line, where git runs |
+| Dagger | neither helps |
+
+[The full table](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-24-git-3) has 29 projects, also the ones that passed, such as Terraform, Buildkite and CMake, with the exact messages and the scripts.
+
+## On your own machine
+Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md) most had no trouble. These did, and the list has the repairs:
+
+- **git push** from a new repository to an empty SHA-1 one. Set `sha1` as above before you run `git init`, afterwards it does not convert the repository.
+- **uv** and **pre-commit** with a git repository. The same line helps.
+- **Composer** with a git repository, for another reason. I [reported it](https://github.com/composer/composer/issues/13459).
+- **Git before 2.45, jj and gitui** cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.
+
+## Who did this before
+[stackness.dev](https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default) described the failure and both repairs in October and expected it for `actions/checkout`. Alpesh Kumar [tested the other changes in Git 3.0](https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/). A user [warned GitHub](https://github.com/actions/checkout/issues/1843#issuecomment-7938851925) on 22 December. New here are the tools run whole.
+
+## What I do not know
+The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. GitHub can repair its action before April, and Git can still change its mind.

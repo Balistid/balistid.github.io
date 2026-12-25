@@ -1,0 +1,57 @@
+"""python3 -m unittest test_site.py"""
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import build
+
+HERE = Path(__file__).resolve().parent
+PAGES = [*sorted(HERE.rglob("index.html")), HERE / "404.html"]
+
+
+class Site(unittest.TestCase):
+    def test_committed_pages_are_what_build_makes(self):
+        files = [*PAGES, HERE / "feed.xml"]
+        before = {p: p.read_bytes() for p in files}
+        subprocess.run([sys.executable, HERE / "build.py"], check=True)
+        self.assertEqual([p.name for p in files if p.read_bytes() != before[p]], [])
+
+    def test_every_local_link_leads_somewhere(self):
+        for page in PAGES:
+            for link in re.findall(r'(?:href|src)="(/[^"#]*)"', page.read_text()):
+                target = HERE / link.lstrip("/")
+                self.assertTrue((target / "index.html").is_file() if link.endswith("/") else target.is_file(), f"{page.parent.name}: {link}")
+
+    def test_every_page_has_its_picture_for_shared_links(self):
+        for page in PAGES:
+            name = re.search(r'og:image" content="https://balistid.github.io/(static/[^"]+)"', page.read_text())[1]
+            self.assertTrue((HERE / name).is_file(), f"{name}: run card.py")
+
+    def test_nothing_is_loaded_from_elsewhere_and_nothing_runs(self):
+        for page in PAGES:
+            text = page.read_text()
+            self.assertNotRegex(text, r"<script|<iframe|\son\w+=|src=\"(?!/)|rel=\"stylesheet\" href=\"(?!/)")
+        self.assertNotRegex((HERE / "static/style.css").read_text(), r"@import|url\((?!\w[\w-]*\.(woff2|svg)\))")
+
+    def test_unfinished_article_stops_the_build(self):
+        head = "title: a\ndate: 2026-12-24\nsummary: b\nsays: c: d\ndoes: e: f\nline: whole\n\n"
+        for text, fine in (("see [link here]", False), ("<!-- not yet -->", False), ("[a](https://example.org) and `[install]`", True), ("```\n[x]\n```", True)):
+            with tempfile.TemporaryDirectory() as d:
+                p = Path(d) / "a.md"
+                p.write_text(head + text)
+                if fine:
+                    build.read(p)
+                else:
+                    self.assertRaises(SystemExit, build.read, p)
+
+    def test_feed_is_valid_xml_with_every_article(self):
+        entries = ET.parse(HERE / "feed.xml").getroot().findall("{http://www.w3.org/2005/Atom}entry")
+        self.assertEqual(len(entries), len(list((HERE / "articles").glob("*.md"))))
+
+
+if __name__ == "__main__":
+    unittest.main()

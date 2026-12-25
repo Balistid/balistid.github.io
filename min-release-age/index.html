@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>npm 10 silently ignores min-release-age | Balistid Lab</title>
+<meta name="description" content="The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.">
+<meta property="og:title" content="npm 10 silently ignores min-release-age">
+<meta property="og:description" content="The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://balistid.github.io/min-release-age/">
+<meta property="og:image" content="https://balistid.github.io/static/card-min-release-age.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://balistid.github.io/min-release-age/">
+<link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="band">
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><a href="/about/">About</a></nav>
+<h1>npm 10 silently ignores <code>min-release-age</code></h1>
+<dl class="pair snapped"><div class="says"><dt>You write</dt><dd><code>min-release-age=7</code></dd></div><div class="does"><dt>npm 10 does</dt><dd>nothing, and it does not tell you</dd></div></dl>
+<p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
+</header>
+<main>
+<p><code>min-release-age=7</code> in <code>.npmrc</code> tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word.</p>
+<figure class="versions">
+<ol>
+<li><strong>npm 10</strong><span>ignores it and says nothing</span><small>Node 20 and 22</small></li>
+<li><strong>npm 11.0 to 11.9</strong><span>ignores it, warns since 11.2</span><small>Node 24 before 24.14.1</small></li>
+<li class="holds"><strong>npm 11.10 and newer</strong><span>obeys it when it picks a version</span><small>Node 24.14.1 and 26</small></li>
+</ol>
+</figure>
+
+<p>I looked at public GitHub projects that set it. In 697 of the 2,203 where I could tell the npm version, at least one build, or the Node version the project names, brings an npm that ignores it.</p>
+<h2>Make an old npm stop</h2>
+<p>Do not check every laptop by hand. In <code>package.json</code>:</p>
+<pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
+</code></pre>
+<p>And in the <code>.npmrc</code> next to it:</p>
+<pre><code>engine-strict=true
+min-release-age=7
+</code></pre>
+<p>Now npm 10 stops with <code>EBADENGINE</code>, in <code>npm install</code> and in <code>npm ci</code>. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.</p>
+<p>Leave the <code>engines</code> line out of a package that you publish. Your users would get the check too.</p>
+<p>Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:</p>
+<pre><code>npm install -g npm@11
+</code></pre>
+<p>CI with Node 20 or 22 needs the same command as a step before <code>npm ci</code>. Without it the build now fails with <code>EBADENGINE</code>.</p>
+<p>Do not check with <code>npm config get min-release-age</code>: npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it.</p>
+<h2>Where a new npm still lets a young version in</h2>
+<ul>
+<li><strong>The lockfile.</strong> <code>npm ci</code> normally installs what the lockfile says and does not check the age. A plain <code>npm install</code> does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, <code>npm update</code> with the setting on took it back to an older one when I tried it.</li>
+<li><strong>Global installs.</strong> <code>npm install -g</code> does not read the project's files, so the <code>engines</code> line does not help here and npm 10 stays silent. Update npm first, then put the setting in the <code>.npmrc</code> in your home folder too. In GitHub Actions, <code>setup-node</code> with <code>registry-url</code> replaces that one, so set <code>NPM_CONFIG_MIN_RELEASE_AGE: 7</code> under <code>env</code>.</li>
+<li><strong>A private registry without dates.</strong> If it sends no publish times, npm installs the young version and says nothing. <code>npm view some-package time</code> shows if you get them.</li>
+<li><strong>Update bots.</strong> Hosted ones have their own setting: <code>cooldown</code> in Dependabot, <code>minimumReleaseAge</code> in Renovate.</li>
+</ul>
+<h2>When you need a version today</h2>
+<p>The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out:</p>
+<pre><code>min-release-age-exclude[]=@yourcompany/*
+</code></pre>
+<p>If you use this, write <code>&gt;=11.17.0</code> in <code>engines</code>. On 11.10 npm only printed a warning and the exception did not work.</p>
+<p>For one urgent fix, <code>npm install --min-release-age=0 name@version</code>. Commit the lockfile, because until that version is old enough, an install without the lockfile fails.</p>
+<p>Do not run <code>npm update</code> in those days. When I tried it with a dependency of a dependency, it put the old version back and did not say so. With npm 11.17 or newer, <code>min-release-age-exclude[]=name</code> prevents that. Remove the line again when the week is over.</p>
+<h2>If you do not use npm</h2>
+<p>pnpm, Yarn and Bun ignore npm's line and do not say so. They have their own:</p>
+<div class="wide"><table role="table">
+<thead>
+<tr>
+<th></th>
+<th>file</th>
+<th>line for 7 days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pnpm <small>10.16+</small></td>
+<td><code>pnpm-workspace.yaml</code></td>
+<td><code>minimumReleaseAge: 10080</code> (minutes)</td>
+</tr>
+<tr>
+<td>Yarn <small>4.10+</small></td>
+<td><code>.yarnrc.yml</code></td>
+<td><code>npmMinimalAgeGate: 7d</code> (on 4.10 write <code>10080</code>)</td>
+</tr>
+<tr>
+<td>Bun <small>1.3+</small></td>
+<td><code>bunfig.toml</code>, under <code>[install]</code></td>
+<td><code>minimumReleaseAge = 604800</code> (seconds)</td>
+</tr>
+</tbody>
+</table></div>
+<p>pnpm 11 and newer wait one day by default, unless only a younger version fits. With the line above, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under <code>minimumReleaseAgeExclude</code> in pnpm, <code>npmPreapprovedPackages</code> in Yarn or <code>minimumReleaseAgeExcludes</code> in Bun. Yarn waits a day since 4.15. <code>bunx</code> does not read the project's file. For it the setting belongs in <code>~/.bunfig.toml</code>, and a version it already has in its cache runs even then.</p>
+<h2>How I counted</h2>
+<p>I found 5,612 public repositories with the npm setting turned on.</p>
+<ul>
+<li><strong>The wrong setting:</strong> 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.</li>
+<li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 55 percent. Most projects whose workflows use only an old npm run just <code>npm ci</code> there, and I cannot see the laptops.</li>
+</ul>
+<p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
+</main>
+<footer>
+<p><a href="/">All articles</a> <a href="https://github.com/Balistid/balistid-lab">Data and scripts</a> <a href="https://github.com/Balistid/balistid-lab/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>
+</footer>
+</body>
+</html>

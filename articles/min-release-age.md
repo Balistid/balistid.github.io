@@ -1,0 +1,84 @@
+title: npm 10 silently ignores `min-release-age`
+date: 2026-12-26
+summary: The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.
+says: You write: `min-release-age=7`
+does: npm 10 does: nothing, and it does not tell you
+line: snapped
+
+`min-release-age=7` in `.npmrc` tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word.
+
+<figure class="versions">
+<ol>
+<li><strong>npm 10</strong><span>ignores it and says nothing</span><small>Node 20 and 22</small></li>
+<li><strong>npm 11.0 to 11.9</strong><span>ignores it, warns since 11.2</span><small>Node 24 before 24.14.1</small></li>
+<li class="holds"><strong>npm 11.10 and newer</strong><span>obeys it when it picks a version</span><small>Node 24.14.1 and 26</small></li>
+</ol>
+</figure>
+
+I looked at public GitHub projects that set it. In 697 of the 2,203 where I could tell the npm version, at least one build, or the Node version the project names, brings an npm that ignores it.
+
+## Make an old npm stop
+Do not check every laptop by hand. In `package.json`:
+
+```
+"engines": { "npm": ">=11.10.0" }
+```
+
+And in the `.npmrc` next to it:
+
+```
+engine-strict=true
+min-release-age=7
+```
+
+Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.
+
+Leave the `engines` line out of a package that you publish. Your users would get the check too.
+
+Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:
+
+```
+npm install -g npm@11
+```
+
+CI with Node 20 or 22 needs the same command as a step before `npm ci`. Without it the build now fails with `EBADENGINE`.
+
+Do not check with `npm config get min-release-age`: npm 10.9.11, the newest npm 10, answers `7` and ignores it.
+
+## Where a new npm still lets a young version in
+- **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it.
+- **Global installs.** `npm install -g` does not read the project's files, so the `engines` line does not help here and npm 10 stays silent. Update npm first, then put the setting in the `.npmrc` in your home folder too. In GitHub Actions, `setup-node` with `registry-url` replaces that one, so set `NPM_CONFIG_MIN_RELEASE_AGE: 7` under `env`.
+- **A private registry without dates.** If it sends no publish times, npm installs the young version and says nothing. `npm view some-package time` shows if you get them.
+- **Update bots.** Hosted ones have their own setting: `cooldown` in Dependabot, `minimumReleaseAge` in Renovate.
+
+## When you need a version today
+The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out:
+
+```
+min-release-age-exclude[]=@yourcompany/*
+```
+
+If you use this, write `>=11.17.0` in `engines`. On 11.10 npm only printed a warning and the exception did not work.
+
+For one urgent fix, `npm install --min-release-age=0 name@version`. Commit the lockfile, because until that version is old enough, an install without the lockfile fails.
+
+Do not run `npm update` in those days. When I tried it with a dependency of a dependency, it put the old version back and did not say so. With npm 11.17 or newer, `min-release-age-exclude[]=name` prevents that. Remove the line again when the week is over.
+
+## If you do not use npm
+pnpm, Yarn and Bun ignore npm's line and do not say so. They have their own:
+
+| | file | line for 7 days |
+|---|---|---|
+| pnpm <small>10.16+</small> | `pnpm-workspace.yaml` | `minimumReleaseAge: 10080` (minutes) |
+| Yarn <small>4.10+</small> | `.yarnrc.yml` | `npmMinimalAgeGate: 7d` (on 4.10 write `10080`) |
+| Bun <small>1.3+</small> | `bunfig.toml`, under `[install]` | `minimumReleaseAge = 604800` (seconds) |
+
+pnpm 11 and newer wait one day by default, unless only a younger version fits. With the line above, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under `minimumReleaseAgeExclude` in pnpm, `npmPreapprovedPackages` in Yarn or `minimumReleaseAgeExcludes` in Bun. Yarn waits a day since 4.15. `bunx` does not read the project's file. For it the setting belongs in `~/.bunfig.toml`, and a version it already has in its cache runs even then.
+
+## How I counted
+I found 5,612 public repositories with the npm setting turned on.
+
+- **The wrong setting:** 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.
+- **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 55 percent. Most projects whose workflows use only an old npm run just `npm ci` there, and I cannot see the laptops.
+
+[The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.

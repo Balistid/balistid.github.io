@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A project can switch off your Codex rule for .env | Balistid Lab</title>
+<meta name="description" content="One ordinary line in a project&#x27;s settings is enough, and Codex gives no warning. How to check it, and how to keep your rule.">
+<meta property="og:title" content="A project can switch off your Codex rule for .env">
+<meta property="og:description" content="One ordinary line in a project&#x27;s settings is enough, and Codex gives no warning. How to check it, and how to keep your rule.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://balistid.github.io/codex-env/">
+<meta property="og:image" content="https://balistid.github.io/static/card-codex-env.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://balistid.github.io/codex-env/">
+<link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="band">
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><a href="/about/">About</a></nav>
+<h1>A project can switch off your Codex rule for <code>.env</code></h1>
+<dl class="pair snapped"><div class="says"><dt>Your rule</dt><dd><code>&quot;**/*.env&quot; = &quot;deny&quot;</code></dd></div><div class="does"><dt>In that project</dt><dd>Codex reads <code>.env</code></dd></div></dl>
+<p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
+</header>
+<main>
+<p>You told Codex never to read <code>.env</code>. Then you open a project and trust it, and one ordinary line in its <code>.codex/config.toml</code> switches your rule off. I did not find this first: it was reported in <a href="https://github.com/openai/codex/issues/64487">openai/codex #64487</a> on 28 November, and OpenAI's <a href="https://developers.openai.com/codex/permissions">documentation</a> says that the older <code>sandbox_mode</code> setting wins. But Codex gives no warning when it happens.</p>
+<h2>Check it</h2>
+<p>In a project that you trust and that has a <code>.env</code>:</p>
+<pre><code>codex sandbox sh -c 'cat .env &gt;/dev/null &amp;&amp; echo OPEN'
+</code></pre>
+<p><code>Permission denied</code> means that your rule holds for this file. <code>OPEN</code> means that Codex can read it, and you will see that too if you never made a rule. The content is not shown.</p>
+<p>Run it in the folder where you start Codex. A rule for <code>*.env</code> does not cover <code>.env.local</code>.</p>
+<h2>Keep your rule</h2>
+<p>Name your own permission profile when you start Codex. If yours is called <code>my-rules</code>:</p>
+<pre><code>codex -c 'default_permissions=&quot;my-rules&quot;'
+</code></pre>
+<p>That kept the file closed, even against a project that asks for full access. To check it, put the same <code>-c</code> part after <code>codex sandbox</code>.</p>
+<p>You need it at every start, and Codex's help calls <code>-c</code> deprecated, so it may go away. Don't name your profile <code>project-edit</code> as in the documentation: if the project has one of the same name, Codex merges the two.</p>
+<p>Is the project yours? Then you can take the line out for everybody.</p>
+<h2>How common the line is</h2>
+<p>GitHub's search found it in 2,093 public projects. That is no share of all projects, and not the number of people affected.</p>
+<div class="wide"><table role="table">
+<thead>
+<tr>
+<th><code>sandbox_mode</code></th>
+<th>projects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workspace-write</code></td>
+<td>1,609</td>
+</tr>
+<tr>
+<td><code>danger-full-access</code></td>
+<td>418</td>
+</tr>
+<tr>
+<td><code>read-only</code></td>
+<td>66</td>
+</tr>
+</tbody>
+</table></div>
+<p>I don't think that they mean harm. Many probably just wanted Codex to work in their project, and even <code>read-only</code> switches your rule off.</p>
+<h2>What I don't know</h2>
+<p>I tried Codex 0.180.0 on Linux, not macOS, Windows, the app or the editor extensions. I also don't know how many people have such a rule. If you have none, there is nothing to switch off.</p>
+<p>And trusting a project is a big step anyway. Codex says itself that its settings can run code. My fix keeps the rule for commands, it does not make a bad project safe.</p>
+<p>The <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-25-codex-project-config">data and all cases</a> are public.</p>
+</main>
+<footer>
+<p><a href="/">All articles</a> <a href="https://github.com/Balistid/balistid-lab">Data and scripts</a> <a href="https://github.com/Balistid/balistid-lab/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>
+</footer>
+</body>
+</html>

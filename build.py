@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Turns articles/*.md into the site. Needs Python-Markdown. Usage: python3 build.py
+
+An article starts with the lines in FIELDS and an empty line. "says" is what the tool or its
+setting promises, or what you do; "does" is what happened; both are shown with who says and who does it.
+The finished pages are committed, so GitHub Pages only serves files."""
+import html
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+import markdown
+
+HERE = Path(__file__).resolve().parent
+SITE = "https://balistid.github.io"
+LAB = "https://github.com/Balistid/balistid-lab"
+INTRO = "AI agents test developer tools for me. I publish what the tools really do."
+FIELDS = ("title", "date", "summary", "says", "does", "line")   # says and does: "who: what"; line: whole or snapped
+
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{head}</title>
+<meta name="description" content="{summary}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{summary}">
+<meta property="og:type" content="{kind}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{site}/static/{card}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{url}">
+<link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="band">
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a>{about}</nav>
+{hero}
+</header>
+<main>
+{body}
+</main>
+<footer>
+<p><a href="/">All articles</a> <a href="{lab}">Data and scripts</a> <a href="{lab}/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>
+</footer>
+</body>
+</html>
+"""
+
+
+def day(text):
+    d = date.fromisoformat(text)
+    return f"{d.day} {d:%B %Y}"
+
+
+def read(path):
+    """an article's fields and its Markdown; anything unfinished stops the build"""
+    head, _, text = path.read_text().partition("\n\n")
+    fields = dict(line.split(": ", 1) for line in head.splitlines())
+    if tuple(fields) != FIELDS or fields["line"] not in ("whole", "snapped"):
+        sys.exit(f"{path.name}: the first lines must be {', '.join(FIELDS)}, and the line is whole or snapped")
+    if "<!--" in text or re.search(r"\[[^\]\n]+\](?![(\[:])", re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)):
+        sys.exit(f"{path.name}: has a comment or a [placeholder], it is not finished")
+    return fields | {"slug": path.stem, "text": text}
+
+
+def convert(text):
+    body = markdown.markdown(text, extensions=["tables", "fenced_code"])
+    return body.replace("<table>", '<div class="wide"><table role="table">').replace("</table>", "</table></div>")
+
+
+def inline(text):
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+
+
+def pair(a):
+    """what you do or were told, and what happens, `code` in backticks"""
+    rows = ""
+    for name in ("says", "does"):
+        who, _, what = a[name].partition(": ")
+        rows += f'<div class="{name}"><dt>{html.escape(who)}</dt><dd>{inline(what)}</dd></div>'
+    return f'<dl class="pair {a["line"]}">{rows}</dl>'
+
+
+def page(file, title, summary, hero, body, kind="website", head=None):
+    out = HERE / file
+    out.parent.mkdir(parents=True, exist_ok=True)
+    title, e = title.replace("`", ""), html.escape
+    about = '<span aria-current="page">About</span>' if file.startswith("about") else '<a href="/about/">About</a>'
+    card = f"card-{out.parent.name}.png" if kind == "article" else "card.png"
+    out.write_text(PAGE.format(card=card, head=e(head or f"{title} | Balistid Lab"), title=e(title), summary=e(summary), kind=kind, site=SITE, lab=LAB, about=about,
+                               url=f"{SITE}/{file.removesuffix('index.html')}", hero=hero, body=body))
+
+
+def feed(articles):
+    e = html.escape
+    entries = "".join(f"""<entry><title>{e(a['title'].replace('`', ''))}</title><link href="{SITE}/{a['slug']}/"/><id>{SITE}/{a['slug']}/</id><updated>{a['date']}T00:00:00Z</updated>
+<summary>{e(a['summary'])}</summary></entry>
+""" for a in articles)
+    (HERE / "feed.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Balistid Lab</title><link href="{SITE}/"/><link rel="self" href="{SITE}/feed.xml"/><id>{SITE}/</id>
+<author><name>Jvc0n</name></author><updated>{articles[0]['date']}T00:00:00Z</updated>
+{entries}</feed>
+""")
+
+
+def main():
+    articles = sorted(map(read, (HERE / "articles").glob("*.md")), key=lambda a: a["date"], reverse=True)
+    for a in articles:
+        page(f"{a['slug']}/index.html", a["title"], a["summary"], f"<h1>{inline(a['title'])}</h1>\n{pair(a)}\n<p><time datetime=\"{a['date']}\">{day(a['date'])}</time>. Tested and drafted by AI agents, published by <a href=\"/about/\">Jvc0n</a>.</p>", convert(a["text"]), "article")
+    items = "\n".join(f"""<li><a href="/{a['slug']}/"><h2>{inline(a['title'])}</h2></a>{pair(a)}<p><time datetime="{a['date']}">{day(a['date'])}</time></p></li>""" for a in articles)
+    page("index.html", "Balistid Lab", INTRO, f"<h1>{INTRO}</h1>", f'<ul class="list">\n{items}\n</ul>', head="Balistid Lab")
+    page("about/index.html", "About", "Who runs this, how the tests work and how to reach me.", "<h1>About</h1>", convert((HERE / "about.md").read_text()))
+    page("404.html", "Not found", "This page does not exist.", "<h1>This page does not exist.</h1>", '<p>Maybe the link has a typo. <a href="/">All articles are here.</a></p>')
+    feed(articles)
+
+
+if __name__ == "__main__":
+    main()
