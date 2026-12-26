@@ -109,6 +109,14 @@ def feed(articles):
 """)
 
 
+def sitemap(articles):
+    urls = "".join(f"<url><loc>{SITE}/{path}</loc></url>\n" for path in ("", *(f"{a['slug']}/" for a in articles), "about/", "envcheck/"))
+    (HERE / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls}</urlset>
+""")
+
+
 def main():
     # the name decides between articles of one day, else the order would come from the disk
     articles = sorted(map(read, sorted((HERE / "articles").glob("*.md"))), key=lambda a: a["date"], reverse=True)
@@ -119,6 +127,7 @@ def main():
     page("about/index.html", "About", "Who runs this, how the tests work and how to reach me.", "<h1>About</h1>", convert((HERE / "about.md").read_text()))
     page("404.html", "Not found", "This page does not exist.", "<h1>This page does not exist.</h1>", '<p>Maybe the link has a typo. <a href="/">All articles are here.</a></p>')
     feed(articles)
+    sitemap(articles)
 
 
 if __name__ == "__main__":
