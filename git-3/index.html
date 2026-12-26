@@ -26,29 +26,31 @@
 <p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p>I switched on the default that Git 3.0 will have and ran <code>actions/checkout</code> on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:</p>
+<p>If your GitHub workflow uses <code>actions/checkout</code>, this concerns you. Nothing is broken today. Git 3.0 is planned for April 2027, <a href="https://lwn.net/Articles/1094575/">says LWN</a>, and it changes a default.</p>
+<p>I switched that default on and ran <code>actions/checkout</code> on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:</p>
 <pre><code>fatal: couldn't find remote ref 19a925c…
 </code></pre>
-<p>That commit exists. The message does not say what is really wrong: git made a new SHA-256 repository and then tried to fetch from an old SHA-1 one.</p>
-<p>Nothing is broken today. Git 3.0 is planned for April 2027, <a href="https://lwn.net/Articles/1094575/">says LWN</a>. <a href="https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc">Git's own page</a> gives no date and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and <code>git clone</code> is fine because it asks the server first. What breaks is a tool that runs <code>git init</code> and then <code>git fetch</code>.</p>
+<p>That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. With <code>fetch-depth: 0</code> you may see <code>mismatched algorithms: client sha256; server sha1</code> instead.</p>
+<p><a href="https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc">Git's own page</a> gives no date for Git 3.0 and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and <code>git clone</code> is fine because it asks the server first. What breaks is a tool that runs <code>git init</code> and then <code>git fetch</code>.</p>
 <p>Pinning <code>ubuntu-24.04</code> does not protect you. GitHub's image <a href="https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/install-git.sh">takes git from the git-core PPA</a>, which is newer than Ubuntu's own.</p>
 <h2>Test your workflow today</h2>
-<p>Put this at the top level of a workflow, on a branch that does not deploy:</p>
+<p>Make a branch that you will not merge, and check that the workflow runs on it and does not deploy. Put this above <code>jobs:</code>, not indented. If there is an <code>env:</code> already, add only the second line to it:</p>
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha256
 </code></pre></div>
-<p>If a step fails now, expect the same from Git 3.0. Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, <code>actions/checkout</code> reuses it and the test passes without proving anything. Afterwards delete that folder, and the uv cache if you use uv.</p>
+<p>If a step fails now, expect the same from Git 3.0. Delete the branch afterwards: merged, the line would stop the checkout for everybody.</p>
+<p>Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, <code>actions/checkout</code> reuses it and the test passes without proving anything. After the test delete that folder, and the uv cache if you use uv.</p>
 <p>The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.</p>
 <h2>Repair it</h2>
 <p>The same line with <code>sha1</code> keeps the old behaviour, also with Git 3.0:</p>
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha1
 </code></pre></div>
-<p>On your own machine, and in a job that runs pre-commit, use this. pre-commit shows a different message, <code>mismatched algorithms: client sha256; server sha1</code>. The command needs Git 2.47 or newer:</p>
+<p>On your own machine, and in a job that runs pre-commit, use this. The command needs Git 2.47 or newer:</p>
 <div class="copy"><pre><code>git config --global init.defaultObjectFormat sha1
 </code></pre></div>
-<p>With today's Git a job passes with or without the <code>sha1</code> line. To see that the line really works, run <code>git config --global init.defaultObjectFormat sha256</code> in a step before the checkout. The job should still pass. Then remove that step. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.</p>
-<p>Take both out once your tools are ready, the second one with <code>git config --global --unset init.defaultObjectFormat</code>. Until then your new repositories stay on the older, weaker hash.</p>
+<p>With today's Git a job passes with or without the repair. To see that the <code>GIT_DEFAULT_HASH: sha1</code> line really works, run <code>git config --global init.defaultObjectFormat sha256</code> in a step before the checkout. The job should still pass. Then remove that step. This does not test the <code>git config</code> repair: it overwrites the same setting, so pre-commit fails here even if your repair is right. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.</p>
+<p>Remove the <code>sha1</code> settings once your tools ask the server which hash it uses, as <code>git clone</code> does. The second one goes away with <code>git config --global --unset init.defaultObjectFormat</code>. Until then your new repositories stay on the older, weaker hash.</p>
 <p>If the commit in the message has 64 characters, you have the opposite case. Your repository is a SHA-256 one, and <code>sha1</code> does not help.</p>
 <h2>Docker builds</h2>
 <p><code>docker build</code> with a git address fails too, and there neither line helps, because BuildKit does not pass your settings on to git. This includes <a href="https://github.com/docker/build-push-action#git-context"><code>docker/build-push-action</code></a> when you give it no <code>context</code>, which is how its own first example does it. I ran v7.4.0 that way and it stopped with the same <code>couldn't find remote ref</code>.</p>
@@ -86,14 +88,14 @@
 <p>Of <a href="https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md">27 everyday tools</a> most had no trouble. These did, and the list has the repairs:</p>
 <ul>
 <li><strong>git push</strong> from a new repository to an empty SHA-1 one. Set <code>sha1</code> as above before you run <code>git init</code>, afterwards it does not convert the repository.</li>
-<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository. The same line helps.</li>
+<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository. For uv either <code>sha1</code> setting helps, for pre-commit only the <code>git config</code> one.</li>
 <li><strong>Composer</strong> with a git repository, for another reason. I <a href="https://github.com/composer/composer/issues/13459">reported it</a>.</li>
 <li><strong>Git before 2.45, jj and gitui</strong> cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.</li>
 </ul>
 <h2>Who did this before</h2>
 <p><a href="https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default">stackness.dev</a> described the failure and both repairs in October and expected it for <code>actions/checkout</code>. Alpesh Kumar <a href="https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/">tested the other changes in Git 3.0</a>. A user <a href="https://github.com/actions/checkout/issues/1843#issuecomment-7938851925">warned GitHub</a> on 22 December. New here are the tools run whole.</p>
 <h2>What I do not know</h2>
-<p>The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. GitHub can repair its action before April, and Git can still change its mind.</p>
+<p>The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.</p>
 </main>
 <footer>
 <p><a href="/">All articles</a> <a href="https://github.com/Balistid/balistid-lab">Data and scripts</a> <a href="https://github.com/Balistid/balistid-lab/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>
