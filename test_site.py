@@ -15,7 +15,7 @@ PAGES = [*sorted(HERE.rglob("index.html")), HERE / "404.html"]
 
 class Site(unittest.TestCase):
     def test_committed_pages_are_what_build_makes(self):
-        files = [*PAGES, HERE / "feed.xml"]
+        files = [*PAGES, HERE / "feed.xml", HERE / "sitemap.xml"]
         before = {p: p.read_bytes() for p in files}
         subprocess.run([sys.executable, HERE / "build.py"], check=True)
         self.assertEqual([p.name for p in files if p.read_bytes() != before[p]], [])
@@ -51,6 +51,11 @@ class Site(unittest.TestCase):
     def test_feed_is_valid_xml_with_every_article(self):
         entries = ET.parse(HERE / "feed.xml").getroot().findall("{http://www.w3.org/2005/Atom}entry")
         self.assertEqual(len(entries), len(list((HERE / "articles").glob("*.md"))))
+
+    def test_sitemap_has_every_page(self):
+        urls = {e.text for e in ET.parse(HERE / "sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+        pages = {f"{build.SITE}/{p.parent.relative_to(HERE).as_posix()}/".replace("/./", "/") for p in HERE.rglob("index.html")}
+        self.assertEqual(urls, pages | {f"{build.SITE}/envcheck/"})   # that page comes from the repository envcheck
 
 
 if __name__ == "__main__":
