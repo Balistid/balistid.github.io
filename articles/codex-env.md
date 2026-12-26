@@ -4,7 +4,11 @@ summary: One ordinary line in a project's settings is enough, and Codex gives no
 says: Your rule: `"**/*.env" = "deny"`
 does: In that project: Codex reads `.env`
 
-You told Codex never to read `.env`. Then you open a project and trust it, and one ordinary line in its `.codex/config.toml` switches your rule off. I did not find this first: it was reported in [openai/codex #64487](https://github.com/openai/codex/issues/64487) on 28 November, and OpenAI's [documentation](https://developers.openai.com/codex/permissions) says that the older `sandbox_mode` setting wins. But Codex gives no warning when it happens.
+This concerns you if your own Codex settings, usually `~/.codex/config.toml`, have a rule such as `"**/*.env" = "deny"`. Asking Codex in the chat or in `AGENTS.md` to stay away from `.env` is not such a rule.
+
+If you open a project and trust it, one ordinary line in its `.codex/config.toml`, for example `sandbox_mode = "workspace-write"`, switches your rule off. Codex can then read `.env`.
+
+I did not find this first: it was reported in [openai/codex #64487](https://github.com/openai/codex/issues/64487) on 28 November, and OpenAI's [documentation](https://developers.openai.com/codex/permissions) says that the older `sandbox_mode` setting wins. But Codex gives no warning when it happens.
 
 ## Check it
 
@@ -14,23 +18,29 @@ In a project that you trust and that has a `.env`:
 codex sandbox sh -c 'cat .env >/dev/null && echo OPEN'
 ```
 
-`Permission denied` means that your rule holds for this file. `OPEN` means that Codex can read it, and you will see that too if you never made a rule. The content is not shown.
+`Permission denied` means that your rule holds for this file. `OPEN` means that Codex can read it, and you will see that too if you never made a rule. The content is not shown. `No such file` tells you nothing.
 
-Run it in the folder where you start Codex. A rule for `*.env` does not cover `.env.local`.
+Run it in the folder where you start Codex. The rule does not cover a `.env` in a folder above that one, and a rule for `*.env` does not cover `.env.local`.
 
 ## Keep your rule
 
-Name your own permission profile when you start Codex. If yours is called `my-rules`:
+Name your own permission profile when you start Codex. Its name stands after `default_permissions =` in your settings. Put it in place of `my-rules`, a wrong name gives an error:
 
-```copy
+```
 codex -c 'default_permissions="my-rules"'
 ```
 
-That kept the file closed, even against a project that asks for full access. To check it, put the same `-c` part after `codex sandbox`.
+That kept the file closed, even against a project that asks for full access. To check it:
+
+```
+codex sandbox -c 'default_permissions="my-rules"' sh -c 'cat .env >/dev/null && echo OPEN'
+```
+
+Don't add `--sandbox` or `--dangerously-bypass-approvals-and-sandbox` when you start Codex. They switch the rule off again, and this check does not show it.
 
 You need it at every start, and Codex's help calls `-c` deprecated, so it may go away. Don't name your profile `project-edit` as in the documentation: if the project has one of the same name, Codex merges the two.
 
-Is the project yours? Then you can take the line out for everybody.
+Is the project yours? Then take out `sandbox_mode`, and a `default_permissions` line if there is one, and it is solved for everybody.
 
 ## How common the line is
 
