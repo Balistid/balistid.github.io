@@ -3,8 +3,10 @@
 <author><name>Jvc0n</name></author><updated>2026-12-26T00:00:00Z</updated>
 <entry><title>A project can switch off your Codex rule for .env</title><link href="https://balistid.github.io/codex-env/"/><id>https://balistid.github.io/codex-env/</id><updated>2026-12-26T00:00:00Z</updated>
 <summary>One ordinary line in a project&#x27;s settings is enough, and Codex gives no warning. How to check it, and how to keep your rule.</summary></entry>
-<entry><title>npm 10 silently ignores min-release-age</title><link href="https://balistid.github.io/min-release-age/"/><id>https://balistid.github.io/min-release-age/</id><updated>2026-12-26T00:00:00Z</updated>
-<summary>The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.</summary></entry>
+<entry><title>Hiding .env values can show a private key</title><link href="https://balistid.github.io/env-values/"/><id>https://balistid.github.io/env-values/</id><updated>2026-12-26T00:00:00Z</updated>
+<summary>It works line by line, and a private key has many lines. How to check your file without printing it, and what to do.</summary></entry>
 <entry><title>actions/checkout fails with Git 3.0&#x27;s new default</title><link href="https://balistid.github.io/git-3/"/><id>https://balistid.github.io/git-3/</id><updated>2026-12-26T00:00:00Z</updated>
 <summary>With SHA-256 as the default, actions/checkout v4, v6 and v7 cannot fetch an ordinary repository, and neither can docker build. One line shows today if your workflow is hit.</summary></entry>
+<entry><title>npm 10 silently ignores min-release-age</title><link href="https://balistid.github.io/min-release-age/"/><id>https://balistid.github.io/min-release-age/</id><updated>2026-12-26T00:00:00Z</updated>
+<summary>The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.</summary></entry>
 </feed>
