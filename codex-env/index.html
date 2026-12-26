@@ -26,20 +26,25 @@
 <p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p>You told Codex never to read <code>.env</code>. Then you open a project and trust it, and one ordinary line in its <code>.codex/config.toml</code> switches your rule off. I did not find this first: it was reported in <a href="https://github.com/openai/codex/issues/64487">openai/codex #64487</a> on 28 November, and OpenAI's <a href="https://developers.openai.com/codex/permissions">documentation</a> says that the older <code>sandbox_mode</code> setting wins. But Codex gives no warning when it happens.</p>
+<p>This concerns you if your own Codex settings, usually <code>~/.codex/config.toml</code>, have a rule such as <code>"**/*.env" = "deny"</code>. Asking Codex in the chat or in <code>AGENTS.md</code> to stay away from <code>.env</code> is not such a rule.</p>
+<p>If you open a project and trust it, one ordinary line in its <code>.codex/config.toml</code>, for example <code>sandbox_mode = "workspace-write"</code>, switches your rule off. Codex can then read <code>.env</code>.</p>
+<p>I did not find this first: it was reported in <a href="https://github.com/openai/codex/issues/64487">openai/codex #64487</a> on 28 November, and OpenAI's <a href="https://developers.openai.com/codex/permissions">documentation</a> says that the older <code>sandbox_mode</code> setting wins. But Codex gives no warning when it happens.</p>
 <h2>Check it</h2>
 <p>In a project that you trust and that has a <code>.env</code>:</p>
 <div class="copy"><pre><code>codex sandbox sh -c 'cat .env &gt;/dev/null &amp;&amp; echo OPEN'
 </code></pre></div>
-<p><code>Permission denied</code> means that your rule holds for this file. <code>OPEN</code> means that Codex can read it, and you will see that too if you never made a rule. The content is not shown.</p>
-<p>Run it in the folder where you start Codex. A rule for <code>*.env</code> does not cover <code>.env.local</code>.</p>
+<p><code>Permission denied</code> means that your rule holds for this file. <code>OPEN</code> means that Codex can read it, and you will see that too if you never made a rule. The content is not shown. <code>No such file</code> tells you nothing.</p>
+<p>Run it in the folder where you start Codex. The rule does not cover a <code>.env</code> in a folder above that one, and a rule for <code>*.env</code> does not cover <code>.env.local</code>.</p>
 <h2>Keep your rule</h2>
-<p>Name your own permission profile when you start Codex. If yours is called <code>my-rules</code>:</p>
-<div class="copy"><pre><code>codex -c 'default_permissions=&quot;my-rules&quot;'
-</code></pre></div>
-<p>That kept the file closed, even against a project that asks for full access. To check it, put the same <code>-c</code> part after <code>codex sandbox</code>.</p>
+<p>Name your own permission profile when you start Codex. Its name stands after <code>default_permissions =</code> in your settings. Put it in place of <code>my-rules</code>, a wrong name gives an error:</p>
+<pre><code>codex -c 'default_permissions=&quot;my-rules&quot;'
+</code></pre>
+<p>That kept the file closed, even against a project that asks for full access. To check it:</p>
+<pre><code>codex sandbox -c 'default_permissions=&quot;my-rules&quot;' sh -c 'cat .env &gt;/dev/null &amp;&amp; echo OPEN'
+</code></pre>
+<p>Don't add <code>--sandbox</code> or <code>--dangerously-bypass-approvals-and-sandbox</code> when you start Codex. They switch the rule off again, and this check does not show it.</p>
 <p>You need it at every start, and Codex's help calls <code>-c</code> deprecated, so it may go away. Don't name your profile <code>project-edit</code> as in the documentation: if the project has one of the same name, Codex merges the two.</p>
-<p>Is the project yours? Then you can take the line out for everybody.</p>
+<p>Is the project yours? Then take out <code>sandbox_mode</code>, and a <code>default_permissions</code> line if there is one, and it is solved for everybody.</p>
 <h2>How common the line is</h2>
 <p>GitHub's search found it in 2,093 public projects. That is no share of all projects, and not the number of people affected.</p>
 <div class="wide"><table role="table">
