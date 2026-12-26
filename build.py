@@ -110,7 +110,8 @@ def feed(articles):
 
 
 def main():
-    articles = sorted(map(read, (HERE / "articles").glob("*.md")), key=lambda a: a["date"], reverse=True)
+    # the name decides between articles of one day, else the order would come from the disk
+    articles = sorted(map(read, sorted((HERE / "articles").glob("*.md"))), key=lambda a: a["date"], reverse=True)
     for a in articles:
         page(f"{a['slug']}/index.html", a["title"], a["summary"], f"<h1>{inline(a['title'])}</h1>\n{pair(a)}\n<p><time datetime=\"{a['date']}\">{day(a['date'])}</time>. Tested and drafted by AI agents, published by <a href=\"/about/\">Jvc0n</a>.</p>", convert(a["text"]), "article")
     items = "\n".join(f"""<li><a href="/{a['slug']}/"><h2>{inline(a['title'])}</h2></a>{pair(a)}<p><time datetime="{a['date']}">{day(a['date'])}</time></p></li>""" for a in articles)
