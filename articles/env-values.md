@@ -3,7 +3,6 @@ date: 2026-12-26
 summary: It works line by line, and a private key has many lines. How to check your file without printing it, and what to do.
 says: You run: `cut -d= -f1 .env`
 does: It prints: names, and your private key
-line: snapped
 
 You want to see which keys are in a `.env`, but not their values. So you run one of these, or your AI agent does:
 

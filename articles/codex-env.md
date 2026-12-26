@@ -3,7 +3,6 @@ date: 2026-12-26
 summary: One ordinary line in a project's settings is enough, and Codex gives no warning. How to check it, and how to keep your rule.
 says: Your rule: `"**/*.env" = "deny"`
 does: In that project: Codex reads `.env`
-line: snapped
 
 You told Codex never to read `.env`. Then you open a project and trust it, and one ordinary line in its `.codex/config.toml` switches your rule off. I did not find this first: it was reported in [openai/codex #64487](https://github.com/openai/codex/issues/64487) on 28 November, and OpenAI's [documentation](https://developers.openai.com/codex/permissions) says that the older `sandbox_mode` setting wins. But Codex gives no warning when it happens.
 

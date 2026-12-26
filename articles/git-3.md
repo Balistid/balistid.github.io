@@ -3,7 +3,6 @@ date: 2026-12-26
 summary: With SHA-256 as the default, actions/checkout v4, v6 and v7 cannot fetch an ordinary repository, and neither can docker build. One line shows today if your workflow is hit.
 says: You use: `actions/checkout@v7`
 does: Git 3.0 default: `fatal: couldn't find remote ref`
-line: snapped
 
 I switched on the default that Git 3.0 will have and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:
 
