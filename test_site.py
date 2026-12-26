@@ -38,7 +38,7 @@ class Site(unittest.TestCase):
         self.assertNotRegex((HERE / "static/style.css").read_text(), r"@import|url\((?!\w[\w-]*\.(woff2|svg)\))")
 
     def test_unfinished_article_stops_the_build(self):
-        head = "title: a\ndate: 2026-12-24\nsummary: b\nsays: c: d\ndoes: e: f\nline: whole\n\n"
+        head = "title: a\ndate: 2026-12-24\nsummary: b\nsays: c: d\ndoes: e: f\n\n"
         for text, fine in (("see [link here]", False), ("<!-- not yet -->", False), ("[a](https://example.org) and `[install]`", True), ("```\n[x]\n```", True)):
             with tempfile.TemporaryDirectory() as d:
                 p = Path(d) / "a.md"

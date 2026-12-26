@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 SITE = "https://balistid.github.io"
 LAB = "https://github.com/Balistid/balistid-lab"
 INTRO = "AI agents test developer tools for me. I publish what the tools really do."
-FIELDS = ("title", "date", "summary", "says", "does", "line")   # says and does: "who: what"; line: whole or snapped
+FIELDS = ("title", "date", "summary", "says", "does")   # says and does: "who: what"
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -62,8 +62,8 @@ def read(path):
     """an article's fields and its Markdown; anything unfinished stops the build"""
     head, _, text = path.read_text().partition("\n\n")
     fields = dict(line.split(": ", 1) for line in head.splitlines())
-    if tuple(fields) != FIELDS or fields["line"] not in ("whole", "snapped"):
-        sys.exit(f"{path.name}: the first lines must be {', '.join(FIELDS)}, and the line is whole or snapped")
+    if tuple(fields) != FIELDS:
+        sys.exit(f"{path.name}: the first lines must be {', '.join(FIELDS)}")
     if "<!--" in text or re.search(r"\[[^\]\n]+\](?![(\[:])", re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)):
         sys.exit(f"{path.name}: has a comment or a [placeholder], it is not finished")
     return fields | {"slug": path.stem, "text": text}
@@ -84,7 +84,7 @@ def pair(a):
     for name in ("says", "does"):
         who, _, what = a[name].partition(": ")
         rows += f'<div class="{name}"><dt>{html.escape(who)}</dt><dd>{inline(what)}</dd></div>'
-    return f'<dl class="pair {a["line"]}">{rows}</dl>'
+    return f'<dl class="pair">{rows}</dl>'
 
 
 def page(file, title, summary, hero, body, kind="website", head=None):

@@ -3,7 +3,6 @@ date: 2026-12-26
 summary: The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.
 says: You write: `min-release-age=7`
 does: npm 10 does: nothing, and it does not tell you
-line: snapped
 
 `min-release-age=7` in `.npmrc` tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word.
 
