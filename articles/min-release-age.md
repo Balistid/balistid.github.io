@@ -19,13 +19,13 @@ I looked at public GitHub projects that set it. In 697 of the 2,203 where I coul
 ## Make an old npm stop
 Do not check every laptop by hand. In `package.json`:
 
-```
+```copy
 "engines": { "npm": ">=11.10.0" }
 ```
 
 And in the `.npmrc` next to it:
 
-```
+```copy
 engine-strict=true
 min-release-age=7
 ```
@@ -36,7 +36,7 @@ Leave the `engines` line out of a package that you publish. Your users would get
 
 Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:
 
-```
+```copy
 npm install -g npm@11
 ```
 
@@ -51,9 +51,9 @@ Do not check with `npm config get min-release-age`: npm 10.9.11, the newest npm 
 - **Update bots.** Hosted ones have their own setting: `cooldown` in Dependabot, `minimumReleaseAge` in Renovate.
 
 ## When you need a version today
-The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out:
+The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out. Put your own scope in place of `@yourcompany`:
 
-```
+```copy
 min-release-age-exclude[]=@yourcompany/*
 ```
 

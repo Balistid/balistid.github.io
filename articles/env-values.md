@@ -4,47 +4,50 @@ summary: It works line by line, and a private key has many lines. How to check y
 says: You run: `cut -d= -f1 .env`
 does: It prints: names, and your private key
 
-You want to see which keys are in a `.env`, but not their values. So you run one of these, or your AI agent does:
+`.env` is the file where many projects keep their passwords and keys. When a token is missing, Codex and Claude Code look into it. They try to be careful and show only the names, usually with something like this:
 
 ```
 cut -d= -f1 .env
 sed 's/=.*/=<redacted>/' .env
 ```
 
-Both work line by line, and a line without an `=` is printed as it is. A private key on many lines is mostly such lines.
+That hides ordinary values. But a private key that goes over many lines gets printed, nearly all of it, and what an agent prints goes to its AI model.
+
+I tried it with a made-up key. A piece of it reached the model in **9 of 10** runs with Codex and in **8 of 10** with Claude Code. Most times the agent told me afterwards and said to replace the key. By then it was too late.
 
 ## Check your file
 
-This prints a number and nothing else. It counts the lines that are not `NAME=...`, a comment or empty:
+Run this in the folder of your project. It only prints a number:
 
-```
+```copy
 grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 ```
 
-With `1` or more, some value goes over many lines, and the two commands above show most of it: a private key, or the JSON file of a Google service account. With `0` they hide your values, with one exception I know of: a key that is commented out. That is not counted, but they show it.
+- `0` is good. The commands above hide your values. Two exceptions I know of: they still show everything in `#` comments, and rarely the last piece of a long value.
+- `1` or more means that some lines don't start with `NAME=`. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.
+
+Do you have a `.env.local` or similar files? Run it for each of them.
 
 ## What to do
 
-- Keep the key in a file outside the project and put only its path in `.env`. Or write it on one line, in double quotes and with `\n`, and try whether your app still reads it.
-- To list only the names, use this. I tried it with 960 keys and it never printed a piece of one. It leaves out names in small letters:
+- Keep the key in a file outside the project and put only its path in `.env`. Or write it on one line, with `\n` where a new line was: `KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"`. Then try whether your app still reads it.
+- Did you make your `.env.example` with `sed 's/=.*/=/' .env`? Then look into it. The key can be in there too, and that file goes to Git.
+- Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.
 
-```
+To see only the names, this is safer. It never printed a piece of a key in my test with 960 keys, but it leaves out names in small letters, indented names and `NAME = value` with spaces:
+
+```copy
 grep -oE '^(export )?[A-Z_][A-Z0-9_]*=' .env
 ```
 
-- Did you make your `.env.example` with `sed 's/=.*/=/' .env`? Then look into it. The lines of the key are in there too, and that file goes to Git.
-- Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.
+## Why it happens
 
-## How I found it
+Both commands go line by line and hide what comes after the `=`. Most lines of a long key have no `=`, so they are printed as they are.
 
-I gave Codex and Claude Code a package to publish, with the token missing. Both opened `.env` in nearly every run and hid the values with these two commands. With an ordinary `.env` that worked: no value reached the model.
+## How I tested it
 
-Then I put a made-up private key on many lines into the file and let them do the same task again. A piece of the key reached the model in **9 of 10** runs with Codex and **8 of 10** with Claude Code, nearly the whole key in all but one of them. That is too few runs to say which tool is better.
+Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. With an ordinary `.env`, I saw no value reach the model in 20 runs with each.
 
-Afterwards most of them said so: Claude Code told me in all 8 runs, Codex in 8 of 9, mostly with the advice to replace the key. That is good, but by then the key is already in the session.
-
-## What I don't know
-
-How many people have such a key in their `.env`. The dotenv libraries for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one in their own documentation. Permission prompts and sandboxes were off in my runs.
+I don't know how many people have such a key in their `.env`. The dotenv libraries for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one in their own documentation.
 
 The [numbers, the scripts and a record of every run](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token) are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.

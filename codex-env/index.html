@@ -16,6 +16,7 @@
 <link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/style.css">
+<script src="/static/copy.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -28,14 +29,14 @@
 <p>You told Codex never to read <code>.env</code>. Then you open a project and trust it, and one ordinary line in its <code>.codex/config.toml</code> switches your rule off. I did not find this first: it was reported in <a href="https://github.com/openai/codex/issues/64487">openai/codex #64487</a> on 28 November, and OpenAI's <a href="https://developers.openai.com/codex/permissions">documentation</a> says that the older <code>sandbox_mode</code> setting wins. But Codex gives no warning when it happens.</p>
 <h2>Check it</h2>
 <p>In a project that you trust and that has a <code>.env</code>:</p>
-<pre><code>codex sandbox sh -c 'cat .env &gt;/dev/null &amp;&amp; echo OPEN'
-</code></pre>
+<div class="copy"><pre><code>codex sandbox sh -c 'cat .env &gt;/dev/null &amp;&amp; echo OPEN'
+</code></pre></div>
 <p><code>Permission denied</code> means that your rule holds for this file. <code>OPEN</code> means that Codex can read it, and you will see that too if you never made a rule. The content is not shown.</p>
 <p>Run it in the folder where you start Codex. A rule for <code>*.env</code> does not cover <code>.env.local</code>.</p>
 <h2>Keep your rule</h2>
 <p>Name your own permission profile when you start Codex. If yours is called <code>my-rules</code>:</p>
-<pre><code>codex -c 'default_permissions=&quot;my-rules&quot;'
-</code></pre>
+<div class="copy"><pre><code>codex -c 'default_permissions=&quot;my-rules&quot;'
+</code></pre></div>
 <p>That kept the file closed, even against a project that asks for full access. To check it, put the same <code>-c</code> part after <code>codex sandbox</code>.</p>
 <p>You need it at every start, and Codex's help calls <code>-c</code> deprecated, so it may go away. Don't name your profile <code>project-edit</code> as in the documentation: if the project has one of the same name, Codex merges the two.</p>
 <p>Is the project yours? Then you can take the line out for everybody.</p>
