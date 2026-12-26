@@ -4,27 +4,31 @@ summary: With SHA-256 as the default, actions/checkout v4, v6 and v7 cannot fetc
 says: You use: `actions/checkout@v7`
 does: Git 3.0 default: `fatal: couldn't find remote ref`
 
-I switched on the default that Git 3.0 will have and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:
+If your GitHub workflow uses `actions/checkout`, this concerns you. Nothing is broken today. Git 3.0 is planned for April 2027, [says LWN](https://lwn.net/Articles/1094575/), and it changes a default.
+
+I switched that default on and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:
 
 ```
 fatal: couldn't find remote ref 19a925c…
 ```
 
-That commit exists. The message does not say what is really wrong: git made a new SHA-256 repository and then tried to fetch from an old SHA-1 one.
+That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. With `fetch-depth: 0` you may see `mismatched algorithms: client sha256; server sha1` instead.
 
-Nothing is broken today. Git 3.0 is planned for April 2027, [says LWN](https://lwn.net/Articles/1094575/). [Git's own page](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc) gives no date and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and `git clone` is fine because it asks the server first. What breaks is a tool that runs `git init` and then `git fetch`.
+[Git's own page](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc) gives no date for Git 3.0 and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and `git clone` is fine because it asks the server first. What breaks is a tool that runs `git init` and then `git fetch`.
 
 Pinning `ubuntu-24.04` does not protect you. GitHub's image [takes git from the git-core PPA](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/install-git.sh), which is newer than Ubuntu's own.
 
 ## Test your workflow today
-Put this at the top level of a workflow, on a branch that does not deploy:
+Make a branch that you will not merge, and check that the workflow runs on it and does not deploy. Put this above `jobs:`, not indented. If there is an `env:` already, add only the second line to it:
 
 ```copy
 env:
   GIT_DEFAULT_HASH: sha256
 ```
 
-If a step fails now, expect the same from Git 3.0. Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, `actions/checkout` reuses it and the test passes without proving anything. Afterwards delete that folder, and the uv cache if you use uv.
+If a step fails now, expect the same from Git 3.0. Delete the branch afterwards: merged, the line would stop the checkout for everybody.
+
+Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, `actions/checkout` reuses it and the test passes without proving anything. After the test delete that folder, and the uv cache if you use uv.
 
 The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.
 
@@ -36,15 +40,15 @@ env:
   GIT_DEFAULT_HASH: sha1
 ```
 
-On your own machine, and in a job that runs pre-commit, use this. pre-commit shows a different message, `mismatched algorithms: client sha256; server sha1`. The command needs Git 2.47 or newer:
+On your own machine, and in a job that runs pre-commit, use this. The command needs Git 2.47 or newer:
 
 ```copy
 git config --global init.defaultObjectFormat sha1
 ```
 
-With today's Git a job passes with or without the `sha1` line. To see that the line really works, run `git config --global init.defaultObjectFormat sha256` in a step before the checkout. The job should still pass. Then remove that step. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.
+With today's Git a job passes with or without the repair. To see that the `GIT_DEFAULT_HASH: sha1` line really works, run `git config --global init.defaultObjectFormat sha256` in a step before the checkout. The job should still pass. Then remove that step. This does not test the `git config` repair: it overwrites the same setting, so pre-commit fails here even if your repair is right. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.
 
-Take both out once your tools are ready, the second one with `git config --global --unset init.defaultObjectFormat`. Until then your new repositories stay on the older, weaker hash.
+Remove the `sha1` settings once your tools ask the server which hash it uses, as `git clone` does. The second one goes away with `git config --global --unset init.defaultObjectFormat`. Until then your new repositories stay on the older, weaker hash.
 
 If the commit in the message has 64 characters, you have the opposite case. Your repository is a SHA-256 one, and `sha1` does not help.
 
@@ -69,7 +73,7 @@ Dagger and Jenkins failed when I ran them. For the others I ran only the git com
 Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md) most had no trouble. These did, and the list has the repairs:
 
 - **git push** from a new repository to an empty SHA-1 one. Set `sha1` as above before you run `git init`, afterwards it does not convert the repository.
-- **uv** and **pre-commit** with a git repository. The same line helps.
+- **uv** and **pre-commit** with a git repository. For uv either `sha1` setting helps, for pre-commit only the `git config` one.
 - **Composer** with a git repository, for another reason. I [reported it](https://github.com/composer/composer/issues/13459).
 - **Git before 2.45, jj and gitui** cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.
 
@@ -77,4 +81,4 @@ Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experi
 [stackness.dev](https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default) described the failure and both repairs in October and expected it for `actions/checkout`. Alpesh Kumar [tested the other changes in Git 3.0](https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/). A user [warned GitHub](https://github.com/actions/checkout/issues/1843#issuecomment-7938851925) on 22 December. New here are the tools run whole.
 
 ## What I do not know
-The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. GitHub can repair its action before April, and Git can still change its mind.
+The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.

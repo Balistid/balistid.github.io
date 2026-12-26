@@ -26,7 +26,10 @@
 <p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p><code>min-release-age=7</code> in <code>.npmrc</code> tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word.</p>
+<p><code>min-release-age=7</code> in <code>.npmrc</code> tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word. To see which one you have, run this on your machine and in CI:</p>
+<div class="copy"><pre><code>npm -v
+</code></pre></div>
+<p>Below 11.10 the line does nothing.</p>
 <figure class="versions">
 <ol>
 <li><strong>npm 10</strong><span>ignores it and says nothing</span><small>Node 20 and 22</small></li>
@@ -35,35 +38,35 @@
 </ol>
 </figure>
 
-<p>I looked at public GitHub projects that set it. In 697 of the 2,203 where I could tell the npm version, at least one build, or the Node version the project names, brings an npm that ignores it.</p>
+<p>This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.</p>
 <h2>Make an old npm stop</h2>
-<p>Do not check every laptop by hand. In <code>package.json</code>:</p>
+<p>You need both of these, one alone does not stop anything. In <code>package.json</code>, and if there is an <code>engines</code> already, put only the <code>npm</code> part into it:</p>
 <div class="copy"><pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
 </code></pre></div>
 <p>And in the <code>.npmrc</code> next to it:</p>
 <div class="copy"><pre><code>engine-strict=true
 min-release-age=7
 </code></pre></div>
-<p>Now npm 10 stops with <code>EBADENGINE</code>, in <code>npm install</code> and in <code>npm ci</code>. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.</p>
+<p>Now npm 10 stops with <code>EBADENGINE</code>, in <code>npm install</code> and in <code>npm ci</code>. It does not stop <code>npx</code>. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.</p>
 <p>Leave the <code>engines</code> line out of a package that you publish. Your users would get the check too.</p>
 <p>Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:</p>
 <div class="copy"><pre><code>npm install -g npm@11
 </code></pre></div>
 <p>CI with Node 20 or 22 needs the same command as a step before <code>npm ci</code>. Without it the build now fails with <code>EBADENGINE</code>.</p>
-<p>Do not check with <code>npm config get min-release-age</code>: npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it.</p>
+<p>Do not check with <code>npm config get min-release-age</code>. npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it. npm 11.10.0 answers <code>null</code> and obeys it.</p>
 <h2>Where a new npm still lets a young version in</h2>
 <ul>
 <li><strong>The lockfile.</strong> <code>npm ci</code> normally installs what the lockfile says and does not check the age. A plain <code>npm install</code> does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, <code>npm update</code> with the setting on took it back to an older one when I tried it.</li>
-<li><strong>Global installs.</strong> <code>npm install -g</code> does not read the project's files, so the <code>engines</code> line does not help here and npm 10 stays silent. Update npm first, then put the setting in the <code>.npmrc</code> in your home folder too. In GitHub Actions, <code>setup-node</code> with <code>registry-url</code> replaces that one, so set <code>NPM_CONFIG_MIN_RELEASE_AGE: 7</code> under <code>env</code>.</li>
+<li><strong>Global installs.</strong> <code>npm install -g</code> does not read the project's files, so the <code>engines</code> line does not help here and npm 10 stays silent. Update npm first, then put the setting in the <code>.npmrc</code> in your home folder too. In GitHub Actions, <code>setup-node</code> with <code>registry-url</code> makes npm read another file, so set <code>NPM_CONFIG_MIN_RELEASE_AGE: 7</code> under <code>env</code>.</li>
 <li><strong>A private registry without dates.</strong> If it sends no publish times, npm installs the young version and says nothing. <code>npm view some-package time</code> shows if you get them.</li>
 <li><strong>Update bots.</strong> Hosted ones have their own setting: <code>cooldown</code> in Dependabot, <code>minimumReleaseAge</code> in Renovate.</li>
 </ul>
 <h2>When you need a version today</h2>
-<p>The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out. Put your own scope in place of <code>@yourcompany</code>:</p>
+<p>The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out. This goes into <code>.npmrc</code>, with your own scope in place of <code>@yourcompany</code>:</p>
 <div class="copy"><pre><code>min-release-age-exclude[]=@yourcompany/*
 </code></pre></div>
 <p>If you use this, write <code>&gt;=11.17.0</code> in <code>engines</code>. On 11.10 npm only printed a warning and the exception did not work.</p>
-<p>For one urgent fix, <code>npm install --min-release-age=0 name@version</code>. Commit the lockfile, because until that version is old enough, an install without the lockfile fails.</p>
+<p>For one urgent fix, <code>npm install --min-release-age=0 name@version</code>. Commit the lockfile. Without it, installs fail until that version is old enough.</p>
 <p>Do not run <code>npm update</code> in those days. When I tried it with a dependency of a dependency, it put the old version back and did not say so. With npm 11.17 or newer, <code>min-release-age-exclude[]=name</code> prevents that. Remove the line again when the week is over.</p>
 <h2>If you do not use npm</h2>
 <p>pnpm, Yarn and Bun ignore npm's line and do not say so. They have their own:</p>
@@ -98,7 +101,7 @@ min-release-age=7
 <p>I found 5,612 public repositories with the npm setting turned on.</p>
 <ul>
 <li><strong>The wrong setting:</strong> 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.</li>
-<li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 55 percent. Most projects whose workflows use only an old npm run just <code>npm ci</code> there, and I cannot see the laptops.</li>
+<li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Most projects whose workflows use only an old npm run just <code>npm ci</code> there, and I cannot see the laptops.</li>
 </ul>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
 </main>
