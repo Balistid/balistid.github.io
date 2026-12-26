@@ -13,4 +13,4 @@ I also make [envcheck](https://github.com/Balistid/envcheck), which tests if Cla
 If a number here is wrong, please [open an issue](https://github.com/Balistid/balistid-lab/issues) or write to [jvc0n@proton.me](mailto:jvc0n@proton.me). I correct it in the article and say what changed. You can also ask me to test something.
 
 ## This site
-Plain pages with no JavaScript, no cookies and no visitor counting of mine. GitHub hosts it and sees your request, as with any page there. The scripts in the lab repository are under the [Apache 2.0 license](https://github.com/Balistid/balistid-lab/blob/main/LICENSE).
+Plain pages with no cookies and no visitor counting of mine. GitHub hosts it and sees your request, as with any page there. The scripts in the lab repository are under the [Apache 2.0 license](https://github.com/Balistid/balistid-lab/blob/main/LICENSE).

@@ -50,6 +50,11 @@ a:hover { text-decoration-thickness: .16em; }
 code { font: .9em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: .12em .32em; border-radius: 4px; overflow-wrap: break-word; }
 pre { margin: 0 0 1.4rem; padding: 1rem 1.15rem; background: var(--code); border-radius: 8px; overflow-x: auto; }
 pre code { padding: 0; background: none; font-size: .95em; }
+.copy { position: relative; }
+.copy button { position: absolute; top: .4rem; right: .4rem; width: 2.75rem; height: 2.75rem; padding: .7rem; border: 0; border-radius: 6px; background: var(--code); color: var(--link); cursor: pointer; }
+.copy button:hover { background: var(--line); }
+.copy svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.copy pre { padding-block: 1.05rem; padding-right: 3.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 main p code, main li code, td code { background: none; padding: 0; }
 h1 code, h2 code { font: inherit; background: none; padding: 0; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 

@@ -3,6 +3,7 @@
 
 An article starts with the lines in FIELDS and an empty line. "says" is what the tool or its
 setting promises, or what you do; "does" is what happened; both are shown with who says and who does it.
+A block that starts with ```copy gets a copy button: only for what a reader should run or paste.
 The finished pages are committed, so GitHub Pages only serves files."""
 import html
 import re
@@ -18,6 +19,7 @@ LAB = "https://github.com/Balistid/balistid-lab"
 INTRO = "AI agents test developer tools for me. I publish what the tools really do."
 FIELDS = ("title", "date", "summary", "says", "does")   # says and does: "who: what"
 
+COPY = '<script src="/static/copy.js" defer></script>\n'
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +38,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/style.css">
-</head>
+{script}</head>
 <body>
 <header class="band">
 <nav><a class="logo" href="/" aria-label="Balistid Lab"></a>{about}</nav>
@@ -71,6 +73,7 @@ def read(path):
 
 def convert(text):
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
+    body = re.sub(r'<pre><code class="language-copy">(.*?)</pre>', r'<div class="copy"><pre><code>\1</pre></div>', body, flags=re.S)
     return body.replace("<table>", '<div class="wide"><table role="table">').replace("</table>", "</table></div>")
 
 
@@ -94,7 +97,8 @@ def page(file, title, summary, hero, body, kind="website", head=None):
     about = '<span aria-current="page">About</span>' if file.startswith("about") else '<a href="/about/">About</a>'
     card = f"card-{out.parent.name}.png" if kind == "article" else "card.png"
     out.write_text(PAGE.format(card=card, head=e(head or f"{title} | Balistid Lab"), title=e(title), summary=e(summary), kind=kind, site=SITE, lab=LAB, about=about,
-                               url=f"{SITE}/{file.removesuffix('index.html')}", hero=hero, body=body))
+                               url=f"{SITE}/{file.removesuffix('index.html')}", hero=hero, body=body,
+                               script=COPY if '<div class="copy">' in body else ""))
 
 
 def feed(articles):

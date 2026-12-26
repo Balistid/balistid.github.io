@@ -16,6 +16,7 @@
 <link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/style.css">
+<script src="/static/copy.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -33,21 +34,21 @@
 <p>Pinning <code>ubuntu-24.04</code> does not protect you. GitHub's image <a href="https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/install-git.sh">takes git from the git-core PPA</a>, which is newer than Ubuntu's own.</p>
 <h2>Test your workflow today</h2>
 <p>Put this at the top level of a workflow, on a branch that does not deploy:</p>
-<pre><code>env:
+<div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha256
-</code></pre>
+</code></pre></div>
 <p>If a step fails now, expect the same from Git 3.0. Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, <code>actions/checkout</code> reuses it and the test passes without proving anything. Afterwards delete that folder, and the uv cache if you use uv.</p>
 <p>The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.</p>
 <h2>Repair it</h2>
 <p>The same line with <code>sha1</code> keeps the old behaviour, also with Git 3.0:</p>
-<pre><code>env:
+<div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha1
-</code></pre>
+</code></pre></div>
 <p>On your own machine, and in a job that runs pre-commit, use this. pre-commit shows a different message, <code>mismatched algorithms: client sha256; server sha1</code>. The command needs Git 2.47 or newer:</p>
-<pre><code>git config --global init.defaultObjectFormat sha1
-</code></pre>
+<div class="copy"><pre><code>git config --global init.defaultObjectFormat sha1
+</code></pre></div>
 <p>With today's Git a job passes with or without the <code>sha1</code> line. To see that the line really works, run <code>git config --global init.defaultObjectFormat sha256</code> in a step before the checkout. The job should still pass. Then remove that step. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.</p>
-<p>Take both out once your tools are ready. Until then your new repositories stay on the older, weaker hash.</p>
+<p>Take both out once your tools are ready, the second one with <code>git config --global --unset init.defaultObjectFormat</code>. Until then your new repositories stay on the older, weaker hash.</p>
 <p>If the commit in the message has 64 characters, you have the opposite case. Your repository is a SHA-256 one, and <code>sha1</code> does not help.</p>
 <h2>Docker builds</h2>
 <p><code>docker build</code> with a git address fails too, and there neither line helps, because BuildKit does not pass your settings on to git. This includes <a href="https://github.com/docker/build-push-action#git-context"><code>docker/build-push-action</code></a> when you give it no <code>context</code>, which is how its own first example does it. I ran v7.4.0 that way and it stopped with the same <code>couldn't find remote ref</code>.</p>

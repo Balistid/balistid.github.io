@@ -19,7 +19,7 @@ Pinning `ubuntu-24.04` does not protect you. GitHub's image [takes git from the 
 ## Test your workflow today
 Put this at the top level of a workflow, on a branch that does not deploy:
 
-```
+```copy
 env:
   GIT_DEFAULT_HASH: sha256
 ```
@@ -31,20 +31,20 @@ The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-c
 ## Repair it
 The same line with `sha1` keeps the old behaviour, also with Git 3.0:
 
-```
+```copy
 env:
   GIT_DEFAULT_HASH: sha1
 ```
 
 On your own machine, and in a job that runs pre-commit, use this. pre-commit shows a different message, `mismatched algorithms: client sha256; server sha1`. The command needs Git 2.47 or newer:
 
-```
+```copy
 git config --global init.defaultObjectFormat sha1
 ```
 
 With today's Git a job passes with or without the `sha1` line. To see that the line really works, run `git config --global init.defaultObjectFormat sha256` in a step before the checkout. The job should still pass. Then remove that step. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.
 
-Take both out once your tools are ready. Until then your new repositories stay on the older, weaker hash.
+Take both out once your tools are ready, the second one with `git config --global --unset init.defaultObjectFormat`. Until then your new repositories stay on the older, weaker hash.
 
 If the commit in the message has 64 characters, you have the opposite case. Your repository is a SHA-256 one, and `sha1` does not help.
 

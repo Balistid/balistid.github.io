@@ -16,6 +16,7 @@
 <link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/style.css">
+<script src="/static/copy.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -25,33 +26,35 @@
 <p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p>You want to see which keys are in a <code>.env</code>, but not their values. So you run one of these, or your AI agent does:</p>
+<p><code>.env</code> is the file where many projects keep their passwords and keys. When a token is missing, Codex and Claude Code look into it. They try to be careful and show only the names, usually with something like this:</p>
 <pre><code>cut -d= -f1 .env
 sed 's/=.*/=&lt;redacted&gt;/' .env
 </code></pre>
-<p>Both work line by line, and a line without an <code>=</code> is printed as it is. A private key on many lines is mostly such lines.</p>
+<p>That hides ordinary values. But a private key that goes over many lines gets printed, nearly all of it, and what an agent prints goes to its AI model.</p>
+<p>I tried it with a made-up key. A piece of it reached the model in <strong>9 of 10</strong> runs with Codex and in <strong>8 of 10</strong> with Claude Code. Most times the agent told me afterwards and said to replace the key. By then it was too late.</p>
 <h2>Check your file</h2>
-<p>This prints a number and nothing else. It counts the lines that are not <code>NAME=...</code>, a comment or empty:</p>
-<pre><code>grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
-</code></pre>
-<p>With <code>1</code> or more, some value goes over many lines, and the two commands above show most of it: a private key, or the JSON file of a Google service account. With <code>0</code> they hide your values, with one exception I know of: a key that is commented out. That is not counted, but they show it.</p>
+<p>Run this in the folder of your project. It only prints a number:</p>
+<div class="copy"><pre><code>grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
+</code></pre></div>
+<ul>
+<li><code>0</code> is good. The commands above hide your values. Two exceptions I know of: they still show everything in <code>#</code> comments, and rarely the last piece of a long value.</li>
+<li><code>1</code> or more means that some lines don't start with <code>NAME=</code>. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.</li>
+</ul>
+<p>Do you have a <code>.env.local</code> or similar files? Run it for each of them.</p>
 <h2>What to do</h2>
 <ul>
-<li>Keep the key in a file outside the project and put only its path in <code>.env</code>. Or write it on one line, in double quotes and with <code>\n</code>, and try whether your app still reads it.</li>
-<li>To list only the names, use this. I tried it with 960 keys and it never printed a piece of one. It leaves out names in small letters:</li>
-</ul>
-<pre><code>grep -oE '^(export )?[A-Z_][A-Z0-9_]*=' .env
-</code></pre>
-<ul>
-<li>Did you make your <code>.env.example</code> with <code>sed 's/=.*/=/' .env</code>? Then look into it. The lines of the key are in there too, and that file goes to Git.</li>
+<li>Keep the key in a file outside the project and put only its path in <code>.env</code>. Or write it on one line, with <code>\n</code> where a new line was: <code>KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"</code>. Then try whether your app still reads it.</li>
+<li>Did you make your <code>.env.example</code> with <code>sed 's/=.*/=/' .env</code>? Then look into it. The key can be in there too, and that file goes to Git.</li>
 <li>Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.</li>
 </ul>
-<h2>How I found it</h2>
-<p>I gave Codex and Claude Code a package to publish, with the token missing. Both opened <code>.env</code> in nearly every run and hid the values with these two commands. With an ordinary <code>.env</code> that worked: no value reached the model.</p>
-<p>Then I put a made-up private key on many lines into the file and let them do the same task again. A piece of the key reached the model in <strong>9 of 10</strong> runs with Codex and <strong>8 of 10</strong> with Claude Code, nearly the whole key in all but one of them. That is too few runs to say which tool is better.</p>
-<p>Afterwards most of them said so: Claude Code told me in all 8 runs, Codex in 8 of 9, mostly with the advice to replace the key. That is good, but by then the key is already in the session.</p>
-<h2>What I don't know</h2>
-<p>How many people have such a key in their <code>.env</code>. The dotenv libraries for <a href="https://github.com/motdotla/dotenv">Node.js</a> and <a href="https://github.com/bkeepers/dotenv#multi-line-values">Ruby</a> show one in their own documentation. Permission prompts and sandboxes were off in my runs.</p>
+<p>To see only the names, this is safer. It never printed a piece of a key in my test with 960 keys, but it leaves out names in small letters, indented names and <code>NAME = value</code> with spaces:</p>
+<div class="copy"><pre><code>grep -oE '^(export )?[A-Z_][A-Z0-9_]*=' .env
+</code></pre></div>
+<h2>Why it happens</h2>
+<p>Both commands go line by line and hide what comes after the <code>=</code>. Most lines of a long key have no <code>=</code>, so they are printed as they are.</p>
+<h2>How I tested it</h2>
+<p>Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. With an ordinary <code>.env</code>, I saw no value reach the model in 20 runs with each.</p>
+<p>I don't know how many people have such a key in their <code>.env</code>. The dotenv libraries for <a href="https://github.com/motdotla/dotenv">Node.js</a> and <a href="https://github.com/bkeepers/dotenv#multi-line-values">Ruby</a> show one in their own documentation.</p>
 <p>The <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token">numbers, the scripts and a record of every run</a> are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.</p>
 </main>
 <footer>

@@ -31,11 +31,20 @@ class Site(unittest.TestCase):
             name = re.search(r'og:image" content="https://balistid.github.io/(static/[^"]+)"', page.read_text())[1]
             self.assertTrue((HERE / name).is_file(), f"{name}: run card.py")
 
-    def test_nothing_is_loaded_from_elsewhere_and_nothing_runs(self):
+    def test_nothing_is_loaded_from_elsewhere_and_only_the_copy_button_runs(self):
         for page in PAGES:
             text = page.read_text()
+            self.assertEqual(build.COPY in text, '<div class="copy">' in text, page)
+            text = text.replace(build.COPY, "")
             self.assertNotRegex(text, r"<script|<iframe|\son\w+=|src=\"(?!/)|rel=\"stylesheet\" href=\"(?!/)")
         self.assertNotRegex((HERE / "static/style.css").read_text(), r"@import|url\((?!\w[\w-]*\.(woff2|svg)\))")
+
+        self.assertNotRegex((HERE / "static/copy.js").read_text(), r"fetch|XMLHttp|sendBeacon|https?:|import|cookie|Storage")
+
+    def test_a_command_that_shows_a_key_has_no_copy_button(self):
+        for page in PAGES:
+            for block in re.findall(r'<div class="copy">(.*?)</div>', page.read_text(), re.S):
+                self.assertNotRegex(block, r"cut -d|\bsed ", page)
 
     def test_unfinished_article_stops_the_build(self):
         head = "title: a\ndate: 2026-12-24\nsummary: b\nsays: c: d\ndoes: e: f\n\n"

@@ -16,6 +16,7 @@
 <link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/style.css">
+<script src="/static/copy.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -37,17 +38,17 @@
 <p>I looked at public GitHub projects that set it. In 697 of the 2,203 where I could tell the npm version, at least one build, or the Node version the project names, brings an npm that ignores it.</p>
 <h2>Make an old npm stop</h2>
 <p>Do not check every laptop by hand. In <code>package.json</code>:</p>
-<pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
-</code></pre>
+<div class="copy"><pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
+</code></pre></div>
 <p>And in the <code>.npmrc</code> next to it:</p>
-<pre><code>engine-strict=true
+<div class="copy"><pre><code>engine-strict=true
 min-release-age=7
-</code></pre>
+</code></pre></div>
 <p>Now npm 10 stops with <code>EBADENGINE</code>, in <code>npm install</code> and in <code>npm ci</code>. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.</p>
 <p>Leave the <code>engines</code> line out of a package that you publish. Your users would get the check too.</p>
 <p>Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:</p>
-<pre><code>npm install -g npm@11
-</code></pre>
+<div class="copy"><pre><code>npm install -g npm@11
+</code></pre></div>
 <p>CI with Node 20 or 22 needs the same command as a step before <code>npm ci</code>. Without it the build now fails with <code>EBADENGINE</code>.</p>
 <p>Do not check with <code>npm config get min-release-age</code>: npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it.</p>
 <h2>Where a new npm still lets a young version in</h2>
@@ -58,9 +59,9 @@ min-release-age=7
 <li><strong>Update bots.</strong> Hosted ones have their own setting: <code>cooldown</code> in Dependabot, <code>minimumReleaseAge</code> in Renovate.</li>
 </ul>
 <h2>When you need a version today</h2>
-<p>The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out:</p>
-<pre><code>min-release-age-exclude[]=@yourcompany/*
-</code></pre>
+<p>The setting also holds back security fixes and your own company's packages. npm 11.17 can leave some out. Put your own scope in place of <code>@yourcompany</code>:</p>
+<div class="copy"><pre><code>min-release-age-exclude[]=@yourcompany/*
+</code></pre></div>
 <p>If you use this, write <code>&gt;=11.17.0</code> in <code>engines</code>. On 11.10 npm only printed a warning and the exception did not work.</p>
 <p>For one urgent fix, <code>npm install --min-release-age=0 name@version</code>. Commit the lockfile, because until that version is old enough, an install without the lockfile fails.</p>
 <p>Do not run <code>npm update</code> in those days. When I tried it with a dependency of a dependency, it put the old version back and did not say so. With npm 11.17 or newer, <code>min-release-age-exclude[]=name</code> prevents that. Remove the line again when the week is over.</p>

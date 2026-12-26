@@ -10,7 +10,7 @@ You told Codex never to read `.env`. Then you open a project and trust it, and o
 
 In a project that you trust and that has a `.env`:
 
-```
+```copy
 codex sandbox sh -c 'cat .env >/dev/null && echo OPEN'
 ```
 
@@ -22,7 +22,7 @@ Run it in the folder where you start Codex. A rule for `*.env` does not cover `.
 
 Name your own permission profile when you start Codex. If yours is called `my-rules`:
 
-```
+```copy
 codex -c 'default_permissions="my-rules"'
 ```
 
