@@ -88,7 +88,7 @@
 <p>Of <a href="https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md">27 everyday tools</a> most had no trouble. These did, and the list has the repairs:</p>
 <ul>
 <li><strong>git push</strong> from a new repository to an empty SHA-1 one. Set <code>sha1</code> as above before you run <code>git init</code>, afterwards it does not convert the repository.</li>
-<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository. For uv either <code>sha1</code> setting helps, for pre-commit only the <code>git config</code> one.</li>
+<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository: <code>mismatched algorithms: client sha256; server sha1</code>. For uv either <code>sha1</code> setting helps, for pre-commit only the <code>git config</code> one.</li>
 <li><strong>Composer</strong> with a git repository, for another reason. The next part is about it.</li>
 <li><strong>Git before 2.45, jj and gitui</strong> cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.</li>
 </ul>

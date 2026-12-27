@@ -73,7 +73,7 @@ Dagger and Jenkins failed when I ran them. For the others I ran only the git com
 Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md) most had no trouble. These did, and the list has the repairs:
 
 - **git push** from a new repository to an empty SHA-1 one. Set `sha1` as above before you run `git init`, afterwards it does not convert the repository.
-- **uv** and **pre-commit** with a git repository. For uv either `sha1` setting helps, for pre-commit only the `git config` one.
+- **uv** and **pre-commit** with a git repository: `mismatched algorithms: client sha256; server sha1`. For uv either `sha1` setting helps, for pre-commit only the `git config` one.
 - **Composer** with a git repository, for another reason. The next part is about it.
 - **Git before 2.45, jj and gitui** cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.
 

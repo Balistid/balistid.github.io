@@ -37,7 +37,7 @@ sed 's/=.*/=&lt;redacted&gt;/' .env
 <div class="copy"><pre><code>grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 </code></pre></div>
 <ul>
-<li><code>0</code> is good. The commands above hide your values. The exceptions I know of: they show <code>#</code> comments up to the first <code>=</code>, and rarely the last piece of a long value.</li>
+<li><code>0</code> is good. The commands above hide your values. Two exceptions I know of. A <code>#</code> comment is shown up to its first <code>=</code>, so <code># old password: ...</code> without a <code>=</code> is shown whole. And rarely they show the last piece of a long value.</li>
 <li><code>1</code> or more means that some lines don't start with <code>NAME=</code>. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.</li>
 </ul>
 <p>Do you have a <code>.env.local</code> or similar files? Run it for each of them.</p>

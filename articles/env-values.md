@@ -23,7 +23,7 @@ Run this in the folder of your project. It only prints a number:
 grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 ```
 
-- `0` is good. The commands above hide your values. The exceptions I know of: they show `#` comments up to the first `=`, and rarely the last piece of a long value.
+- `0` is good. The commands above hide your values. Two exceptions I know of. A `#` comment is shown up to its first `=`, so `# old password: ...` without a `=` is shown whole. And rarely they show the last piece of a long value.
 - `1` or more means that some lines don't start with `NAME=`. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.
 
 Do you have a `.env.local` or similar files? Run it for each of them.
