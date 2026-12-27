@@ -12,7 +12,7 @@ I switched that default on and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 
 fatal: couldn't find remote ref 19a925c…
 ```
 
-That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. With `fetch-depth: 0` you may see `mismatched algorithms: client sha256; server sha1` instead.
+That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. A SHA-1 name has 40 characters, a SHA-256 name has 64. With `fetch-depth: 0` you may see `mismatched algorithms: client sha256; server sha1` instead.
 
 [Git's own page](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc) gives no date for Git 3.0 and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and `git clone` is fine because it asks the server first. What breaks is a tool that runs `git init` and then `git fetch`.
 

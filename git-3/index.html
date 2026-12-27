@@ -30,7 +30,7 @@
 <p>I switched that default on and ran <code>actions/checkout</code> on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:</p>
 <pre><code>fatal: couldn't find remote ref 19a925c…
 </code></pre>
-<p>That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. With <code>fetch-depth: 0</code> you may see <code>mismatched algorithms: client sha256; server sha1</code> instead.</p>
+<p>That commit exists. The message does not say what is really wrong: Git names every commit with a hash, and the new default is a newer kind, SHA-256. An ordinary repository on GitHub uses the old one, SHA-1, and the two cannot mix. A SHA-1 name has 40 characters, a SHA-256 name has 64. With <code>fetch-depth: 0</code> you may see <code>mismatched algorithms: client sha256; server sha1</code> instead.</p>
 <p><a href="https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc">Git's own page</a> gives no date for Git 3.0 and says that popular tools must be ready first. Your old repositories keep working, Git has no plan to drop SHA-1, and <code>git clone</code> is fine because it asks the server first. What breaks is a tool that runs <code>git init</code> and then <code>git fetch</code>.</p>
 <p>Pinning <code>ubuntu-24.04</code> does not protect you. GitHub's image <a href="https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/install-git.sh">takes git from the git-core PPA</a>, which is newer than Ubuntu's own.</p>
 <h2>Test your workflow today</h2>
