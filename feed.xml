@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom"><title>Balistid Lab</title><link href="https://balistid.github.io/"/><link rel="self" href="https://balistid.github.io/feed.xml"/><id>https://balistid.github.io/</id>
 <author><name>Jvc0n</name></author><updated>2027-01-05T00:00:00Z</updated>
 <entry><title>A variable gets past Claude Code&#x27;s .env rule</title><link href="https://balistid.github.io/claude-env/"/><id>https://balistid.github.io/claude-env/</id><updated>2027-01-05T00:00:00Z</updated>
-<summary>The deny rule stops `cat .env`, but not the same command with `$FOO` behind it. The settings that stop both, and how to check yours.</summary></entry>
+<summary>Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.</summary></entry>
 <entry><title>A project can switch off your Codex rule for .env</title><link href="https://balistid.github.io/codex-env/"/><id>https://balistid.github.io/codex-env/</id><updated>2026-12-26T00:00:00Z</updated>
 <summary>One ordinary line in a project&#x27;s settings is enough, and Codex gives no warning. How to check it, and how to keep your rule.</summary></entry>
 <entry><title>Hiding .env values can show a private key</title><link href="https://balistid.github.io/env-values/"/><id>https://balistid.github.io/env-values/</id><updated>2026-12-26T00:00:00Z</updated>

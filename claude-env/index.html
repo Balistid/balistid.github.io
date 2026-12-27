@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>A variable gets past Claude Code&#x27;s .env rule | Balistid Lab</title>
-<meta name="description" content="The deny rule stops `cat .env`, but not the same command with `$FOO` behind it. The settings that stop both, and how to check yours.">
+<meta name="description" content="Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.">
 <meta property="og:title" content="A variable gets past Claude Code&#x27;s .env rule">
-<meta property="og:description" content="The deny rule stops `cat .env`, but not the same command with `$FOO` behind it. The settings that stop both, and how to check yours.">
+<meta property="og:description" content="Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://balistid.github.io/claude-env/">
 <meta property="og:image" content="https://balistid.github.io/static/card-claude-env.png">
@@ -29,6 +29,7 @@
 <p>This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your <code>.env</code>.</p>
 <p>The rule stops the Read tool and a plain <code>cat .env</code>. But with a variable such as <code>$FOO</code> on the same line, the command ran and showed the file. This gap was <a href="https://github.com/anthropics/claude-code/issues/107987">reported</a> in November. It was still there on 27 December in 2.1.358, the newest version that day.</p>
 <p>Claude Code writes such lines on its own. I took 41 commands with which it had opened a <code>.env</code> during ordinary work, and ran them again with the rule. <strong>6 of 41 still opened the file</strong>, all 6 with a <code>$</code>. With the rule and the sandbox together it was 0 of 41, also without asking.</p>
+<p>Most people have only the rule. I found 15,129 public settings files with a rule for a <code>.env</code>, and <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs">494 of them</a>, 3 percent, also turn the sandbox on. Some of the others have a hook that may help.</p>
 <p>If you approve commands yourself, it asks before these 6. But <code>command grep -r KEY .</code> showed the file without asking.</p>
 <h2>The settings that held</h2>
 <p>This goes into <code>.claude/settings.json</code> in the top folder of your project:</p>

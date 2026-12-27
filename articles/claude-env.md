@@ -1,6 +1,6 @@
 title: A variable gets past Claude Code's `.env` rule
 date: 2027-01-05
-summary: The deny rule stops `cat .env`, but not the same command with `$FOO` behind it. The settings that stop both, and how to check yours.
+summary: Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.
 says: Your rule: `"deny": ["Read(./.env)"]`
 does: Still reads it: `cat .env; echo "$FOO"`
 
@@ -9,6 +9,8 @@ This concerns you if you let Claude Code work without asking, and a deny rule in
 The rule stops the Read tool and a plain `cat .env`. But with a variable such as `$FOO` on the same line, the command ran and showed the file. This gap was [reported](https://github.com/anthropics/claude-code/issues/107987) in November. It was still there on 27 December in 2.1.358, the newest version that day.
 
 Claude Code writes such lines on its own. I took 41 commands with which it had opened a `.env` during ordinary work, and ran them again with the rule. **6 of 41 still opened the file**, all 6 with a `$`. With the rule and the sandbox together it was 0 of 41, also without asking.
+
+Most people have only the rule. I found 15,129 public settings files with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. Some of the others have a hook that may help.
 
 If you approve commands yourself, it asks before these 6. But `command grep -r KEY .` showed the file without asking.
 
