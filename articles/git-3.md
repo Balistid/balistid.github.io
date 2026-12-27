@@ -74,8 +74,29 @@ Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experi
 
 - **git push** from a new repository to an empty SHA-1 one. Set `sha1` as above before you run `git init`, afterwards it does not convert the repository.
 - **uv** and **pre-commit** with a git repository. For uv either `sha1` setting helps, for pre-commit only the `git config` one.
-- **Composer** with a git repository, for another reason. I [reported it](https://github.com/composer/composer/issues/13459).
+- **Composer** with a git repository, for another reason. The next part is about it.
 - **Git before 2.45, jj and gitui** cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.
+
+## Composer
+This comes from another new default. Git 3.0 refuses a bare repository that you did not name, and Composer keeps such copies in its cache. With a package from a plain git repository, `composer update` stops with `fatal: cannot use bare repository`, and so does `composer install` if the lock file has no zip for that package. A package from Packagist was fine in my tests with Composer 2.11.4. I did not test packages that Composer gets through the GitHub API.
+
+To see today if your project is hit, copy it without the `vendor` folder (or your own `vendor-dir`), open a new terminal in the copy and run this. It needs Git 2.38 or newer:
+
+```copy
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=explicit
+export COMPOSER_CACHE_DIR=$(mktemp -d)
+composer install --no-scripts && composer update --no-scripts
+```
+
+If it stops with that message, expect the same from Git 3.0. Close the terminal afterwards, the settings go away with it. Do not test with `--dry-run`: it can pass in a project that is hit.
+
+If you are stuck on Git 3.0, this lets a single command through, `update` works the same way:
+
+```copy
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=all composer install
+```
+
+That is how Git behaves today. Do not set it for all of Git, the new default [is there to protect you](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc). I [reported it](https://github.com/composer/composer/issues/13459) to Composer on 24 December.
 
 ## Who did this before
 [stackness.dev](https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default) described the failure and both repairs in October and expected it for `actions/checkout`. Alpesh Kumar [tested the other changes in Git 3.0](https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/). A user [warned GitHub](https://github.com/actions/checkout/issues/1843#issuecomment-7938851925) on 22 December. New here are the tools run whole.
