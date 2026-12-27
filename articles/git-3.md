@@ -78,7 +78,7 @@ Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experi
 - **Git before 2.45, jj and gitui** cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.
 
 ## Composer
-This comes from another new default. Git 3.0 refuses a bare repository that you did not name, and Composer keeps such copies in its cache. With a package from a plain git repository, `composer update` stops with `fatal: cannot use bare repository`, and so does `composer install` if the lock file has no zip for that package. A package from Packagist was fine in my tests with Composer 2.11.4. I did not test packages that Composer gets through the GitHub API.
+This comes from another new default. Git 3.0 refuses a bare repository that you did not name, and Composer keeps such copies in its cache. With a package from a plain git repository, `composer update` stops with `fatal: cannot use bare repository`, and so does `composer install` if the lock file has no zip for that package. In my tests with Composer 2.11.4 a package from Packagist was fine, and so was a public one from GitHub, because Composer gets it through the GitHub API as a zip. With `"no-api": true` for that repository it stopped too.
 
 To see today if your project is hit, copy it without the `vendor` folder (or your own `vendor-dir`), open a new terminal in the copy and run this. It needs Git 2.38 or newer:
 
