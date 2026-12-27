@@ -127,7 +127,7 @@ def main():
     for a in articles:
         page(f"{a['slug']}/index.html", a["title"], a["summary"], f"<h1>{inline(a['title'])}</h1>\n{pair(a)}\n<p><time datetime=\"{a['date']}\">{day(a['date'])}</time>. Tested and drafted by AI agents, published by <a href=\"/about/\">Jvc0n</a>.</p>", convert(a["text"]), "article")
     items = "\n".join(f"""<li><a href="/{a['slug']}/"><h2>{inline(a['title'])}</h2></a>{pair(a)}<p><time datetime="{a['date']}">{day(a['date'])}</time></p></li>""" for a in articles)
-    page("index.html", "Balistid Lab", INTRO, f"<h1>{INTRO}</h1>", f'<ul class="list">\n{items}\n</ul>', head="Balistid Lab")
+    page("index.html", "Balistid Lab", INTRO, f"<h1>{INTRO.replace('really do', 'really&nbsp;do')}</h1>", f'<ul class="list">\n{items}\n</ul>', head="Balistid Lab")
     page("about/index.html", "About", "Who runs this, how the tests work and how to reach me.", "<h1>About</h1>", convert((HERE / "about.md").read_text()))
     page("404.html", "Not found", "This page does not exist.", "<h1>This page does not exist.</h1>", '<p>Maybe the link has a typo. <a href="/">All articles are here.</a></p>')
     feed(articles)
