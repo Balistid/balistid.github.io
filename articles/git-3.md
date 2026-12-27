@@ -4,7 +4,7 @@ summary: With SHA-256 as the default, actions/checkout v4, v6 and v7 cannot fetc
 says: You use: `actions/checkout@v7`
 does: Git 3.0 default: `fatal: couldn't find remote ref`
 
-If your GitHub workflow uses `actions/checkout`, this concerns you. Nothing is broken today. Git 3.0 is planned for April 2027, [says LWN](https://lwn.net/Articles/1094575/), and it changes a default.
+If your GitHub workflow uses `actions/checkout`, this concerns you. Nothing is broken today, so there is no hurry. One line below shows if your checkout will fail. If it does, the repair is one line too, and it can go in right away: it only names the hash that git uses today anyway. Docker builds from a git address and pre-commit need something else. Git 3.0 is planned for April 2027, [says LWN](https://lwn.net/Articles/1094575/), and it changes a default.
 
 I switched that default on and ran `actions/checkout` on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:
 
@@ -84,3 +84,5 @@ Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experi
 The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.
 
 **Corrected on 26 December:** the first version said that `GIT_DEFAULT_HASH: sha1` also helps pre-commit. There only the `git config` repair does. It also did not say that the check cannot test that second repair.
+
+When GitHub repairs the action or Git 3.0 gets a date, I will write it at the top of this page. New articles are in the [feed](/feed.xml).
