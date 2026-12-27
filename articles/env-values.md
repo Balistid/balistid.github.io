@@ -23,16 +23,16 @@ Run this in the folder of your project. It only prints a number:
 grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 ```
 
-- `0` is good. The commands above hide your values. Two exceptions I know of: they still show everything in `#` comments, and rarely the last piece of a long value.
+- `0` is good. The commands above hide your values. The exceptions I know of: they show `#` comments up to the first `=`, and rarely the last piece of a long value.
 - `1` or more means that some lines don't start with `NAME=`. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.
 
 Do you have a `.env.local` or similar files? Run it for each of them.
 
 ## What to do
 
+- Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.
 - Keep the key in a file outside the project and put only its path in `.env`. Or write it on one line, with `\n` where a new line was: `KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"`. Then try whether your app still reads it.
 - Did you make your `.env.example` with `sed 's/=.*/=/' .env`? Then look into it. The key can be in there too, and that file goes to Git.
-- Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.
 
 To see only the names, this is safer. It never printed a piece of a key in my test with 960 keys, but it leaves out names in small letters, indented names and `NAME = value` with spaces:
 

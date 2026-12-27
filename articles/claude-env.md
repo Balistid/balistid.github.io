@@ -4,7 +4,7 @@ summary: Of 15,129 public settings files with a rule for `.env`, 494 also turn o
 says: Your rule: `"deny": ["Read(./.env)"]`
 does: Still reads it: `cat .env; echo "$FOO"`
 
-This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your `.env`.
+This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your `.env`. Keep the rule and turn on the sandbox too, the settings are below.
 
 The rule stops the Read tool and a plain `cat .env`. But with a variable such as `$FOO` on the same line, the command ran and showed the file. This gap was [reported](https://github.com/anthropics/claude-code/issues/107987) in November. It was still there on 27 December in 2.1.358, the newest version that day.
 
@@ -12,9 +12,11 @@ Claude Code writes such lines on its own. I took 41 commands with which it had o
 
 Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.
 
-If you approve commands yourself, it asks before these 6. But `command grep -r KEY .` showed the file without asking.
+It concerns you less if you approve commands yourself: Claude Code asks before these 6. Still, `grep -rn TOKEN .` showed a value from the file without asking, in a project whose `.gitignore` does not list `.env`.
 
 ## The settings that held
+
+**What you need:** nothing more on a Mac, says the [documentation](https://code.claude.com/docs/en/sandbox-setup). On Linux and WSL2 install `bubblewrap` and `socat`, and Ubuntu [needs one more step](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more). Windows without WSL2 has no sandbox. Where the sandbox is missing, Claude Code does not start with the settings below, also for a colleague who gets them through Git.
 
 This goes into `.claude/settings.json` in the top folder of your project:
 
@@ -50,8 +52,6 @@ You need both halves. The sandbox stops commands but not the Read tool. The rule
 ```
 
 `.env.local` needs its own entry too. If your `.env` is only a link to another file, list that file as well: the Read tool opened it.
-
-**What you need:** nothing more on a Mac, says the [documentation](https://code.claude.com/docs/en/sandbox-setup). On Linux and WSL2 install `bubblewrap` and `socat`, and Ubuntu [needs one more step](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more). Windows without WSL2 has no sandbox. Where it is missing, Claude Code does not start with these settings, also for a colleague who gets the file through Git.
 
 **What it costs:** when Claude Code starts your app or your tests, they probably can't load `.env`. Start the app yourself in another terminal, nothing changes there. For the tests use made-up values in another file. Commands from Claude Code can't write to most folders outside the project, and Docker, Git over SSH or localhost can fail. To go back, remove the `sandbox` part.
 
