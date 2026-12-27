@@ -26,6 +26,8 @@ npm install -g npm@11
 
 This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.
 
+npm 11.9 prints `Unknown project config "min-release-age"` and adds "This will stop working in the next major version of npm." That sounds as if it works today. It does not, npm 11.9 ignores the line. With the line in your home folder's `.npmrc`, it says `user config`. The update above fixes both.
+
 ## Make an old npm stop
 The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In `package.json`, and if there is an `engines` already, put only the `npm` part into it:
 
