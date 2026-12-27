@@ -26,7 +26,7 @@
 <p><time datetime="2026-12-26">26 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p>If your GitHub workflow uses <code>actions/checkout</code>, this concerns you. Nothing is broken today, so there is no hurry. One line below shows if your checkout will fail. If it does, the repair is one line too, and it can go in right away: it only names the hash that git uses today anyway. Docker builds and pre-commit need something else. Git 3.0 is planned for April 2027, <a href="https://lwn.net/Articles/1094575/">says LWN</a>, and it changes a default.</p>
+<p>If your GitHub workflow uses <code>actions/checkout</code>, this concerns you. Nothing is broken today, so there is no hurry. One line below shows if your checkout will fail. If it does, the repair is one line too, and it can go in right away: it only names the hash that git uses today anyway. Docker builds from a git address and pre-commit need something else. Git 3.0 is planned for April 2027, <a href="https://lwn.net/Articles/1094575/">says LWN</a>, and it changes a default.</p>
 <p>I switched that default on and ran <code>actions/checkout</code> on GitHub. v4.4.0, v6.1.0 and v7.0.1 all tried three times and then failed on an ordinary repository:</p>
 <pre><code>fatal: couldn't find remote ref 19a925c…
 </code></pre>
