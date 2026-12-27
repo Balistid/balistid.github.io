@@ -96,6 +96,7 @@
 <p><a href="https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default">stackness.dev</a> described the failure and both repairs in October and expected it for <code>actions/checkout</code>. Alpesh Kumar <a href="https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/">tested the other changes in Git 3.0</a>. A user <a href="https://github.com/actions/checkout/issues/1843#issuecomment-7938851925">warned GitHub</a> on 22 December. New here are the tools run whole.</p>
 <h2>What I do not know</h2>
 <p>The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.</p>
+<p><strong>Corrected on 26 December:</strong> the first version said that <code>GIT_DEFAULT_HASH: sha1</code> also helps pre-commit. There only the <code>git config</code> repair does. It also did not say that the check cannot test that second repair.</p>
 </main>
 <footer>
 <p><a href="/">All articles</a> <a href="https://github.com/Balistid/balistid-lab">Data and scripts</a> <a href="https://github.com/Balistid/balistid-lab/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>

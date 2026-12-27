@@ -87,3 +87,5 @@ I found 5,612 public repositories with the npm setting turned on.
 - **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Most projects whose workflows use only an old npm run just `npm ci` there, and I cannot see the laptops.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
+
+**Corrected on 26 December:** the first version did not say that `npx` with an old npm is not stopped, and it gave 55 instead of 54 percent as the upper limit.

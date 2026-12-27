@@ -82,3 +82,5 @@ Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experi
 
 ## What I do not know
 The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.
+
+**Corrected on 26 December:** the first version said that `GIT_DEFAULT_HASH: sha1` also helps pre-commit. There only the `git config` repair does. It also did not say that the check cannot test that second repair.
