@@ -89,9 +89,21 @@
 <ul>
 <li><strong>git push</strong> from a new repository to an empty SHA-1 one. Set <code>sha1</code> as above before you run <code>git init</code>, afterwards it does not convert the repository.</li>
 <li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository. For uv either <code>sha1</code> setting helps, for pre-commit only the <code>git config</code> one.</li>
-<li><strong>Composer</strong> with a git repository, for another reason. I <a href="https://github.com/composer/composer/issues/13459">reported it</a>.</li>
+<li><strong>Composer</strong> with a git repository, for another reason. The next part is about it.</li>
 <li><strong>Git before 2.45, jj and gitui</strong> cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.</li>
 </ul>
+<h2>Composer</h2>
+<p>This comes from another new default. Git 3.0 refuses a bare repository that you did not name, and Composer keeps such copies in its cache. With a package from a plain git repository, <code>composer update</code> stops with <code>fatal: cannot use bare repository</code>, and so does <code>composer install</code> if the lock file has no zip for that package. A package from Packagist was fine in my tests with Composer 2.11.4. I did not test packages that Composer gets through the GitHub API.</p>
+<p>To see today if your project is hit, copy it without the <code>vendor</code> folder (or your own <code>vendor-dir</code>), open a new terminal in the copy and run this. It needs Git 2.38 or newer:</p>
+<div class="copy"><pre><code>export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=explicit
+export COMPOSER_CACHE_DIR=$(mktemp -d)
+composer install --no-scripts &amp;&amp; composer update --no-scripts
+</code></pre></div>
+<p>If it stops with that message, expect the same from Git 3.0. Close the terminal afterwards, the settings go away with it. Do not test with <code>--dry-run</code>: it can pass in a project that is hit.</p>
+<p>If you are stuck on Git 3.0, this lets a single command through, <code>update</code> works the same way:</p>
+<div class="copy"><pre><code>GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=all composer install
+</code></pre></div>
+<p>That is how Git behaves today. Do not set it for all of Git, the new default <a href="https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc">is there to protect you</a>. I <a href="https://github.com/composer/composer/issues/13459">reported it</a> to Composer on 24 December.</p>
 <h2>Who did this before</h2>
 <p><a href="https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default">stackness.dev</a> described the failure and both repairs in October and expected it for <code>actions/checkout</code>. Alpesh Kumar <a href="https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/">tested the other changes in Git 3.0</a>. A user <a href="https://github.com/actions/checkout/issues/1843#issuecomment-7938851925">warned GitHub</a> on 22 December. New here are the tools run whole.</p>
 <h2>What I do not know</h2>
