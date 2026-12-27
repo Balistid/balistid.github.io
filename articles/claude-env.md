@@ -10,7 +10,7 @@ The rule stops the Read tool and a plain `cat .env`. But with a variable such as
 
 Claude Code writes such lines on its own. I took 41 commands with which it had opened a `.env` during ordinary work, and ran them again with the rule. **6 of 41 still opened the file**, all 6 with a `$`. With the rule and the sandbox together it was 0 of 41, also without asking.
 
-Most people have only the rule. I found 15,129 public settings files with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. Some of the others have a hook that may help.
+Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.
 
 If you approve commands yourself, it asks before these 6. But `command grep -r KEY .` showed the file without asking.
 
