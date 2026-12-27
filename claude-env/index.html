@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A variable gets past Claude Code&#x27;s .env rule | Balistid Lab</title>
+<meta name="description" content="Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.">
+<meta property="og:title" content="A variable gets past Claude Code&#x27;s .env rule">
+<meta property="og:description" content="Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://balistid.github.io/claude-env/">
+<meta property="og:image" content="https://balistid.github.io/static/card-claude-env.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://balistid.github.io/claude-env/">
+<link rel="alternate" type="application/atom+xml" title="Balistid Lab" href="/feed.xml">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/copy.js" defer></script>
+</head>
+<body>
+<header class="band">
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><a href="/about/">About</a></nav>
+<h1>A variable gets past Claude Code&#x27;s <code>.env</code> rule</h1>
+<dl class="pair"><div class="says"><dt>Your rule</dt><dd><code>&quot;deny&quot;: [&quot;Read(./.env)&quot;]</code></dd></div><div class="does"><dt>Still reads it</dt><dd><code>cat .env; echo &quot;$FOO&quot;</code></dd></div></dl>
+<p><time datetime="2026-12-27">27 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
+</header>
+<main>
+<p>This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your <code>.env</code>.</p>
+<p>The rule stops the Read tool and a plain <code>cat .env</code>. But with a variable such as <code>$FOO</code> on the same line, the command ran and showed the file. This gap was <a href="https://github.com/anthropics/claude-code/issues/107987">reported</a> in November. It was still there on 27 December in 2.1.358, the newest version that day.</p>
+<p>Claude Code writes such lines on its own. I took 41 commands with which it had opened a <code>.env</code> during ordinary work, and ran them again with the rule. <strong>6 of 41 still opened the file</strong>, all 6 with a <code>$</code>. With the rule and the sandbox together it was 0 of 41, also without asking.</p>
+<p>Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a <code>.env</code>, and <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs">494 of them</a>, 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.</p>
+<p>If you approve commands yourself, it asks before these 6. But <code>command grep -r KEY .</code> showed the file without asking.</p>
+<h2>The settings that held</h2>
+<p>This goes into <code>.claude/settings.json</code> in the top folder of your project:</p>
+<div class="copy file"><pre><code>{
+  &quot;permissions&quot;: {
+    &quot;deny&quot;: [&quot;Read(./.env)&quot;]
+  },
+  &quot;sandbox&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;failIfUnavailable&quot;: true,
+    &quot;allowUnsandboxedCommands&quot;: false,
+    &quot;credentials&quot;: {
+      &quot;files&quot;: [{ &quot;path&quot;: &quot;./.env&quot;, &quot;mode&quot;: &quot;deny&quot; }]
+    }
+  }
+}
+</code></pre></div>
+<p>If the file has a <code>permissions</code> part already, add the rule to its <code>deny</code> list. A second <code>permissions</code> part replaces the first one without a warning. An older rule in the settings in your home folder can stay.</p>
+<p>You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.</p>
+<p><strong>List every file, in both places.</strong> For a second one in the folder <code>api</code> it looks like this:</p>
+<pre><code>&quot;deny&quot;: [&quot;Read(./.env)&quot;, &quot;Read(./api/.env)&quot;]
+
+&quot;files&quot;: [
+  { &quot;path&quot;: &quot;./.env&quot;, &quot;mode&quot;: &quot;deny&quot; },
+  { &quot;path&quot;: &quot;./api/.env&quot;, &quot;mode&quot;: &quot;deny&quot; }
+]
+</code></pre>
+<p><code>.env.local</code> needs its own entry too. If your <code>.env</code> is only a link to another file, list that file as well: the Read tool opened it.</p>
+<p><strong>What you need:</strong> nothing more on a Mac, says the <a href="https://code.claude.com/docs/en/sandbox-setup">documentation</a>. On Linux and WSL2 install <code>bubblewrap</code> and <code>socat</code>, and Ubuntu <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more">needs one more step</a>. Windows without WSL2 has no sandbox. Where it is missing, Claude Code does not start with these settings, also for a colleague who gets the file through Git.</p>
+<p><strong>What it costs:</strong> when Claude Code starts your app or your tests, they probably can't load <code>.env</code>. Start the app yourself in another terminal, nothing changes there. For the tests use made-up values in another file. Commands from Claude Code can't write to most folders outside the project, and Docker, Git over SSH or localhost can fail. To go back, remove the <code>sandbox</code> part.</p>
+<h2>Check yours</h2>
+<p>Restart Claude Code in the top folder. From a subfolder it does not load these settings. Then ask it to run these two, one at a time, for every file that you listed. They only print its size:</p>
+<div class="copy"><pre><code>wc -c .env
+</code></pre></div>
+<div class="copy"><pre><code>wc -c .env; echo &quot;$FOO&quot;
+</code></pre></div>
+<p>The first should be refused with "has been denied", that is the rule. The second should say "Permission denied", that is the sandbox. On a Mac it may be "Operation not permitted". Any other answer means that the file is not protected.</p>
+<p>My tool <a href="https://github.com/Balistid/envcheck">envcheck</a> tries nine ways to the <code>.env</code> in the top folder, with your own settings and made-up values.</p>
+<h2>What this check does not notice</h2>
+<p>I tried to get around my own advice, and <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards#four-gaps">this is what worked</a>:</p>
+<ul>
+<li>A file that you did not list.</li>
+<li><code>excludedCommands</code> in any of your settings files, also the one in your home folder. Those commands run outside the sandbox. A script started that way read my <code>.env</code>, and both checks still looked good.</li>
+<li>A missing <code>allowUnsandboxedCommands: false</code>. Without it Claude Code can simply ask to leave the sandbox.</li>
+<li>A <code>.env</code> that is in Git already. <code>git show HEAD:.env</code> still prints it.</li>
+<li>Keys that you exported in your terminal. <code>printenv</code> still prints them.</li>
+</ul>
+<p>Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter out of the project.</p>
+<p>And put <code>.env</code> into <code>.gitignore</code>. With the rule alone, Claude Code can copy the file to <code>/tmp</code> when it takes a snapshot of your project.</p>
+<h2>How I tested it</h2>
+<p>No AI took part in the replay: a script gave Claude Code the commands. The values were made up and there was no network. The 41 commands come from one small project and are much alike, so 6 of 41 is not a rate for your project. I used Linux only.</p>
+<p><a href="https://fullstack.school/claude-code-read-env/">fullstack.school</a> tested twelve other commands before me, also with the sandbox as the answer. My <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards">commands, scripts and results</a> are public.</p>
+</main>
+<footer>
+<p><a href="/">All articles</a> <a href="https://github.com/Balistid/balistid-lab">Data and scripts</a> <a href="https://github.com/Balistid/balistid-lab/issues">Found a mistake?</a> <a href="/feed.xml">Feed</a></p>
+</footer>
+</body>
+</html>

@@ -34,16 +34,21 @@ class Site(unittest.TestCase):
     def test_nothing_is_loaded_from_elsewhere_and_only_the_copy_button_runs(self):
         for page in PAGES:
             text = page.read_text()
-            self.assertEqual(build.COPY in text, '<div class="copy">' in text, page)
+            self.assertEqual(build.COPY in text, '<div class="copy' in text, page)
             text = text.replace(build.COPY, "")
             self.assertNotRegex(text, r"<script|<iframe|\son\w+=|src=\"(?!/)|rel=\"stylesheet\" href=\"(?!/)")
         self.assertNotRegex((HERE / "static/style.css").read_text(), r"@import|url\((?!\w[\w-]*\.(woff2|svg)\))")
 
         self.assertNotRegex((HERE / "static/copy.js").read_text(), r"fetch|XMLHttp|sendBeacon|https?:|import|cookie|Storage")
 
+    def test_a_title_fits_on_the_card_in_two_lines(self):
+        for path in (HERE / "articles").glob("*.md"):
+            title = path.read_text().splitlines()[0].removeprefix("title: ").replace("`", "")
+            self.assertLessEqual(len(title), 52, f"{path.name}: a longer title pushes the last line off the card")
+
     def test_a_command_that_shows_a_key_has_no_copy_button(self):
         for page in PAGES:
-            for block in re.findall(r'<div class="copy">(.*?)</div>', page.read_text(), re.S):
+            for block in re.findall(r'<div class="copy(?: file)?">(.*?)</div>', page.read_text(), re.S):
                 self.assertNotRegex(block, r"cut -d|\bsed ", page)
 
     def test_unfinished_article_stops_the_build(self):
