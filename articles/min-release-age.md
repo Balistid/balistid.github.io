@@ -10,7 +10,11 @@ does: npm 10 does: nothing, and it does not tell you
 npm -v
 ```
 
-Below 11.10 the line does nothing.
+Below 11.10 the line does nothing, and an update fixes that. You can keep your Node if it is 20.17 or a newer 20, or 22.9 or newer:
+
+```copy
+npm install -g npm@11
+```
 
 <figure class="versions">
 <ol>
@@ -23,7 +27,7 @@ Below 11.10 the line does nothing.
 This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.
 
 ## Make an old npm stop
-You need both of these, one alone does not stop anything. In `package.json`, and if there is an `engines` already, put only the `npm` part into it:
+The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In `package.json`, and if there is an `engines` already, put only the `npm` part into it:
 
 ```copy
 "engines": { "npm": ">=11.10.0" }
@@ -40,13 +44,7 @@ Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. It does no
 
 Leave the `engines` line out of a package that you publish. Your users would get the check too.
 
-Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:
-
-```copy
-npm install -g npm@11
-```
-
-CI with Node 20 or 22 needs the same command as a step before `npm ci`. Without it the build now fails with `EBADENGINE`.
+If your CI has an old npm, it now needs `npm install -g npm@11` as a step before `npm ci`, or the build fails with `EBADENGINE`. Normally `npm ci` itself does not check the age. For it, what counts is the npm that wrote your lockfile.
 
 Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it.
 
@@ -84,7 +82,7 @@ pnpm 11 and newer wait one day by default, unless only a younger version fits. W
 I found 5,612 public repositories with the npm setting turned on.
 
 - **The wrong setting:** 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.
-- **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Most projects whose workflows use only an old npm run just `npm ci` there, and I cannot see the laptops.
+- **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Where the workflows use only an old npm, `npm ci` is in most of them the only install of the project itself. I cannot see the laptops.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
 

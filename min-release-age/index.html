@@ -29,7 +29,9 @@
 <p><code>min-release-age=7</code> in <code>.npmrc</code> tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word. To see which one you have, run this on your machine and in CI:</p>
 <div class="copy"><pre><code>npm -v
 </code></pre></div>
-<p>Below 11.10 the line does nothing.</p>
+<p>Below 11.10 the line does nothing, and an update fixes that. You can keep your Node if it is 20.17 or a newer 20, or 22.9 or newer:</p>
+<div class="copy"><pre><code>npm install -g npm@11
+</code></pre></div>
 <figure class="versions">
 <ol>
 <li><strong>npm 10</strong><span>ignores it and says nothing</span><small>Node 20 and 22</small></li>
@@ -40,7 +42,7 @@
 
 <p>This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.</p>
 <h2>Make an old npm stop</h2>
-<p>You need both of these, one alone does not stop anything. In <code>package.json</code>, and if there is an <code>engines</code> already, put only the <code>npm</code> part into it:</p>
+<p>The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In <code>package.json</code>, and if there is an <code>engines</code> already, put only the <code>npm</code> part into it:</p>
 <div class="copy"><pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
 </code></pre></div>
 <p>And in the <code>.npmrc</code> next to it:</p>
@@ -49,10 +51,7 @@ min-release-age=7
 </code></pre></div>
 <p>Now npm 10 stops with <code>EBADENGINE</code>, in <code>npm install</code> and in <code>npm ci</code>. It does not stop <code>npx</code>. The strict line also applies to your dependencies, so a package that does not allow your Node version will stop the install too. Then update Node or take an older version of that package.</p>
 <p>Leave the <code>engines</code> line out of a package that you publish. Your users would get the check too.</p>
-<p>Then update npm. You can keep your Node, npm 11 runs on 20.17, 22.9 or newer:</p>
-<div class="copy"><pre><code>npm install -g npm@11
-</code></pre></div>
-<p>CI with Node 20 or 22 needs the same command as a step before <code>npm ci</code>. Without it the build now fails with <code>EBADENGINE</code>.</p>
+<p>If your CI has an old npm, it now needs <code>npm install -g npm@11</code> as a step before <code>npm ci</code>, or the build fails with <code>EBADENGINE</code>. Normally <code>npm ci</code> itself does not check the age. For it, what counts is the npm that wrote your lockfile.</p>
 <p>Do not check with <code>npm config get min-release-age</code>. npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it. npm 11.10.0 answers <code>null</code> and obeys it.</p>
 <h2>Where a new npm still lets a young version in</h2>
 <ul>
@@ -101,7 +100,7 @@ min-release-age=7
 <p>I found 5,612 public repositories with the npm setting turned on.</p>
 <ul>
 <li><strong>The wrong setting:</strong> 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.</li>
-<li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Most projects whose workflows use only an old npm run just <code>npm ci</code> there, and I cannot see the laptops.</li>
+<li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Where the workflows use only an old npm, <code>npm ci</code> is in most of them the only install of the project itself. I cannot see the laptops.</li>
 </ul>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
 <p><strong>Corrected on 26 December:</strong> the first version did not say that <code>npx</code> with an old npm is not stopped, and it gave 55 instead of 54 percent as the upper limit.</p>
