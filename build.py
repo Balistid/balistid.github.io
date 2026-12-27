@@ -16,7 +16,7 @@ import markdown
 HERE = Path(__file__).resolve().parent
 SITE = "https://balistid.github.io"
 LAB = "https://github.com/Balistid/balistid-lab"
-INTRO = "AI agents test developer tools for me. I publish what the tools really do."
+INTRO = "What developer tools really do, tested by AI agents."
 FIELDS = ("title", "date", "summary", "says", "does")   # says and does: "who: what"
 
 COPY = '<script src="/static/copy.js" defer></script>\n'
