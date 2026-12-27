@@ -55,6 +55,7 @@ pre code { padding: 0; background: none; font-size: .95em; }
 .copy button:hover { background: var(--line); }
 .copy svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .copy pre { padding-block: 1.05rem; padding-right: 3.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.file pre { white-space: pre; overflow-wrap: normal; }
 main p code, main li code, td code { background: none; padding: 0; }
 h1 code, h2 code { font: inherit; background: none; padding: 0; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 

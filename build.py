@@ -73,7 +73,7 @@ def read(path):
 
 def convert(text):
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
-    body = re.sub(r'<pre><code class="language-copy">(.*?)</pre>', r'<div class="copy"><pre><code>\1</pre></div>', body, flags=re.S)
+    body = re.sub(r'<pre><code class="language-copy">(.*?)</pre>', lambda m: f'<div class="copy{" file" if m[1].startswith("{") else ""}"><pre><code>{m[1]}</pre></div>', body, flags=re.S)
     return body.replace("<table>", '<div class="wide"><table role="table">').replace("</table>", "</table></div>")
 
 
@@ -98,7 +98,7 @@ def page(file, title, summary, hero, body, kind="website", head=None):
     card = f"card-{out.parent.name}.png" if kind == "article" else "card.png"
     out.write_text(PAGE.format(card=card, head=e(head or f"{title} | Balistid Lab"), title=e(title), summary=e(summary), kind=kind, site=SITE, lab=LAB, about=about,
                                url=f"{SITE}/{file.removesuffix('index.html')}", hero=hero, body=body,
-                               script=COPY if '<div class="copy">' in body else ""))
+                               script=COPY if '<div class="copy' in body else ""))
 
 
 def feed(articles):

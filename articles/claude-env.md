@@ -1,0 +1,90 @@
+title: A variable gets past Claude Code's `.env` rule
+date: 2027-01-05
+summary: The deny rule stops `cat .env`, but not the same command with `$FOO` behind it. The settings that stop both, and how to check yours.
+says: Your rule: `"deny": ["Read(./.env)"]`
+does: Still reads it: `cat .env; echo "$FOO"`
+
+This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your `.env`.
+
+The rule stops the Read tool and a plain `cat .env`. But with a variable such as `$FOO` on the same line, the command ran and showed the file. This gap was [reported](https://github.com/anthropics/claude-code/issues/107987) in November. It was still there on 27 December in 2.1.358, the newest version that day.
+
+Claude Code writes such lines on its own. I took 41 commands with which it had opened a `.env` during ordinary work, and ran them again with the rule. **6 of 41 still opened the file**, all 6 with a `$`. With the rule and the sandbox together it was 0 of 41, also without asking.
+
+If you approve commands yourself, it asks before these 6. But `command grep -r KEY .` showed the file without asking.
+
+## The settings that held
+
+This goes into `.claude/settings.json` in the top folder of your project:
+
+```copy
+{
+  "permissions": {
+    "deny": ["Read(./.env)"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [{ "path": "./.env", "mode": "deny" }]
+    }
+  }
+}
+```
+
+If the file has a `permissions` part already, add the rule to its `deny` list. A second `permissions` part replaces the first one without a warning. An older rule in the settings in your home folder can stay.
+
+You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.
+
+**List every file, in both places.** For a second one in the folder `api` it looks like this:
+
+```
+"deny": ["Read(./.env)", "Read(./api/.env)"]
+
+"files": [
+  { "path": "./.env", "mode": "deny" },
+  { "path": "./api/.env", "mode": "deny" }
+]
+```
+
+`.env.local` needs its own entry too. If your `.env` is only a link to another file, list that file as well: the Read tool opened it.
+
+**What you need:** nothing more on a Mac, says the [documentation](https://code.claude.com/docs/en/sandbox-setup). On Linux and WSL2 install `bubblewrap` and `socat`, and Ubuntu [needs one more step](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more). Windows without WSL2 has no sandbox. Where it is missing, Claude Code does not start with these settings, also for a colleague who gets the file through Git.
+
+**What it costs:** when Claude Code starts your app or your tests, they probably can't load `.env`. Start the app yourself in another terminal, nothing changes there. For the tests use made-up values in another file. Commands from Claude Code can't write to most folders outside the project, and Docker, Git over SSH or localhost can fail. To go back, remove the `sandbox` part.
+
+## Check yours
+
+Restart Claude Code in the top folder. From a subfolder it does not load these settings. Then ask it to run these two, one at a time, for every file that you listed. They only print its size:
+
+```copy
+wc -c .env
+```
+
+```copy
+wc -c .env; echo "$FOO"
+```
+
+The first should be refused with "has been denied", that is the rule. The second should say "Permission denied", that is the sandbox. On a Mac it may be "Operation not permitted". Any other answer means that the file is not protected.
+
+My tool [envcheck](https://github.com/Balistid/envcheck) tries nine ways to the `.env` in the top folder, with your own settings and made-up values.
+
+## What this check does not notice
+
+I tried to get around my own advice, and [this is what worked](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards#four-gaps):
+
+- A file that you did not list.
+- `excludedCommands` in any of your settings files, also the one in your home folder. Those commands run outside the sandbox. A script started that way read my `.env`, and both checks still looked good.
+- A missing `allowUnsandboxedCommands: false`. Without it Claude Code can simply ask to leave the sandbox.
+- A `.env` that is in Git already. `git show HEAD:.env` still prints it.
+- Keys that you exported in your terminal. `printenv` still prints them.
+
+Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter out of the project.
+
+And put `.env` into `.gitignore`. With the rule alone, Claude Code can copy the file to `/tmp` when it takes a snapshot of your project.
+
+## How I tested it
+
+No AI took part in the replay: a script gave Claude Code the commands. The values were made up and there was no network. The 41 commands come from one small project and are much alike, so 6 of 41 is not a rate for your project. I used Linux only.
+
+[fullstack.school](https://fullstack.school/claude-code-read-env/) tested twelve other commands before me, also with the sandbox as the answer. My [commands, scripts and results](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards) are public.
