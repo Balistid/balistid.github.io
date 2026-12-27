@@ -41,6 +41,7 @@
 </figure>
 
 <p>This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.</p>
+<p>npm 11.9 prints <code>Unknown project config "min-release-age"</code> and adds "This will stop working in the next major version of npm." That sounds as if it works today. It does not, npm 11.9 ignores the line. With the line in your home folder's <code>.npmrc</code>, it says <code>user config</code>. The update above fixes both.</p>
 <h2>Make an old npm stop</h2>
 <p>The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In <code>package.json</code>, and if there is an <code>engines</code> already, put only the <code>npm</code> part into it:</p>
 <div class="copy"><pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
