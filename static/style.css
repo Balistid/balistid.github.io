@@ -29,7 +29,7 @@ body { margin: 0; min-height: 100svh; display: grid; grid-template: auto auto 1f
 /* the fish in two pieces, so that the tail can move */
 .band::before { clip-path: inset(0 0 0 20.8%); }
 .band::after { clip-path: inset(0 79% 0 0); transform-origin: 21% 60%; }
-/* it swims beside the text, never behind it, and the window always cuts off the same part of it; where there is no room, the fish in the logo is enough */
+/* it swims beside the text, never behind it, and up to about 93rem the window cuts off the same part of it; where there is no room, the fish in the logo is enough */
 @media (max-width: 58rem) { .band::before, .band::after { content: none; } }
 .band > * { position: relative; z-index: 1; }
 .band > *, main, footer p { width: min(100% - 2.5rem, 40rem); margin-inline: auto; }
@@ -123,7 +123,7 @@ footer a { color: inherit; }
 footer p { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-block: 0; }
 
 /* The line is the moment of truth: what you were told stands, the line draws itself, what really happens lands under it.
-   Once, and only for the first pair on a page. Without motion everything stands in its last state. */
+   Once per visit of a page (and again after printing), and only for the first pair on it. Without motion everything stands in its last state. */
 @media screen and (prefers-reduced-motion: no-preference) {
   :is(.band, .list li:first-child) .does::before { transform-origin: left; animation: draw .35s cubic-bezier(.65, 0, .35, 1) .5s backwards; }
   :is(.band, .list li:first-child) .does > * { animation: land .25s cubic-bezier(.16, 1, .3, 1) .85s backwards; }
