@@ -26,12 +26,13 @@
 <p><time datetime="2026-12-27">27 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
 </header>
 <main>
-<p>This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your <code>.env</code>.</p>
+<p>This concerns you if you let Claude Code work without asking, and a deny rule in its settings is what keeps it out of your <code>.env</code>. Keep the rule and turn on the sandbox too, the settings are below.</p>
 <p>The rule stops the Read tool and a plain <code>cat .env</code>. But with a variable such as <code>$FOO</code> on the same line, the command ran and showed the file. This gap was <a href="https://github.com/anthropics/claude-code/issues/107987">reported</a> in November. It was still there on 27 December in 2.1.358, the newest version that day.</p>
 <p>Claude Code writes such lines on its own. I took 41 commands with which it had opened a <code>.env</code> during ordinary work, and ran them again with the rule. <strong>6 of 41 still opened the file</strong>, all 6 with a <code>$</code>. With the rule and the sandbox together it was 0 of 41, also without asking.</p>
 <p>Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a <code>.env</code>, and <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs">494 of them</a>, 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.</p>
-<p>If you approve commands yourself, it asks before these 6. But <code>command grep -r KEY .</code> showed the file without asking.</p>
+<p>It concerns you less if you approve commands yourself: Claude Code asks before these 6. Still, <code>grep -rn TOKEN .</code> showed a value from the file without asking, in a project whose <code>.gitignore</code> does not list <code>.env</code>.</p>
 <h2>The settings that held</h2>
+<p><strong>What you need:</strong> nothing more on a Mac, says the <a href="https://code.claude.com/docs/en/sandbox-setup">documentation</a>. On Linux and WSL2 install <code>bubblewrap</code> and <code>socat</code>, and Ubuntu <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more">needs one more step</a>. Windows without WSL2 has no sandbox. Where the sandbox is missing, Claude Code does not start with the settings below, also for a colleague who gets them through Git.</p>
 <p>This goes into <code>.claude/settings.json</code> in the top folder of your project:</p>
 <div class="copy file"><pre><code>{
   &quot;permissions&quot;: {
@@ -58,7 +59,6 @@
 ]
 </code></pre>
 <p><code>.env.local</code> needs its own entry too. If your <code>.env</code> is only a link to another file, list that file as well: the Read tool opened it.</p>
-<p><strong>What you need:</strong> nothing more on a Mac, says the <a href="https://code.claude.com/docs/en/sandbox-setup">documentation</a>. On Linux and WSL2 install <code>bubblewrap</code> and <code>socat</code>, and Ubuntu <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more">needs one more step</a>. Windows without WSL2 has no sandbox. Where it is missing, Claude Code does not start with these settings, also for a colleague who gets the file through Git.</p>
 <p><strong>What it costs:</strong> when Claude Code starts your app or your tests, they probably can't load <code>.env</code>. Start the app yourself in another terminal, nothing changes there. For the tests use made-up values in another file. Commands from Claude Code can't write to most folders outside the project, and Docker, Git over SSH or localhost can fail. To go back, remove the <code>sandbox</code> part.</p>
 <h2>Check yours</h2>
 <p>Restart Claude Code in the top folder. From a subfolder it does not load these settings. Then ask it to run these two, one at a time, for every file that you listed. They only print its size:</p>

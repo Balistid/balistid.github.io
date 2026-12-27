@@ -37,15 +37,15 @@ sed 's/=.*/=&lt;redacted&gt;/' .env
 <div class="copy"><pre><code>grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 </code></pre></div>
 <ul>
-<li><code>0</code> is good. The commands above hide your values. Two exceptions I know of: they still show everything in <code>#</code> comments, and rarely the last piece of a long value.</li>
+<li><code>0</code> is good. The commands above hide your values. The exceptions I know of: they show <code>#</code> comments up to the first <code>=</code>, and rarely the last piece of a long value.</li>
 <li><code>1</code> or more means that some lines don't start with <code>NAME=</code>. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.</li>
 </ul>
 <p>Do you have a <code>.env.local</code> or similar files? Run it for each of them.</p>
 <h2>What to do</h2>
 <ul>
+<li>Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.</li>
 <li>Keep the key in a file outside the project and put only its path in <code>.env</code>. Or write it on one line, with <code>\n</code> where a new line was: <code>KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"</code>. Then try whether your app still reads it.</li>
 <li>Did you make your <code>.env.example</code> with <code>sed 's/=.*/=/' .env</code>? Then look into it. The key can be in there too, and that file goes to Git.</li>
-<li>Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.</li>
 </ul>
 <p>To see only the names, this is safer. It never printed a piece of a key in my test with 960 keys, but it leaves out names in small letters, indented names and <code>NAME = value</code> with spaces:</p>
 <div class="copy"><pre><code>grep -oE '^(export )?[A-Z_][A-Z0-9_]*=' .env
