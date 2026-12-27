@@ -1,5 +1,5 @@
 title: A variable gets past Claude Code's `.env` rule
-date: 2027-01-05
+date: 2026-12-27
 summary: Of 15,129 public settings files with a rule for `.env`, 494 also turn on the sandbox. Without it, `$FOO` on the line is enough to read the file. The settings that hold, and how to check yours.
 says: Your rule: `"deny": ["Read(./.env)"]`
 does: Still reads it: `cat .env; echo "$FOO"`
