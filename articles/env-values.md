@@ -51,3 +51,5 @@ Codex and Claude Code had to publish a small package, and the token for it was m
 I don't know how many people have such a key in their `.env`. The dotenv libraries for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one in their own documentation.
 
 The [numbers, the scripts and a record of every run](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token) are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.
+
+**Corrected on 26 December:** the first version said that all runs are public. For 29 of them it is only the outline.

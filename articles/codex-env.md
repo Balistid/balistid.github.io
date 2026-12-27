@@ -61,3 +61,5 @@ I tried Codex 0.180.0 on Linux, not macOS, Windows, the app or the editor extens
 And trusting a project is a big step anyway. Codex says itself that its settings can run code. My fix keeps the rule for commands, it does not make a bad project safe.
 
 The [data and all cases](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-25-codex-project-config) are public.
+
+**Corrected on 27 December:** the first version left out that `--sandbox` switches the rule off even with `-c`, that the rule does not cover a `.env` in a folder above, and that a `default_permissions` line in the project opens the file too.
