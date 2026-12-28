@@ -69,6 +69,24 @@ Dagger and Jenkins failed when I ran them. For the others I ran only the git com
 
 [The full table](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-24-git-3) has 29 projects, also the ones that passed, such as Terraform, Buildkite and CMake, with the exact messages and the scripts.
 
+## Do you maintain a tool that calls git?
+You can run your own tests with the new defaults today, without building Git 3.0. Put this on the step that runs the tests, not on the whole job, or your checkout may fail first. It needs Git 2.45 or newer:
+
+```copy
+env:
+  GIT_DEFAULT_HASH: sha256
+  GIT_DEFAULT_REF_FORMAT: reftable
+  GIT_CONFIG_COUNT: 2
+  GIT_CONFIG_KEY_0: safe.bareRepository
+  GIT_CONFIG_VALUE_0: explicit
+  GIT_CONFIG_KEY_1: init.defaultBranch
+  GIT_CONFIG_VALUE_1: main
+```
+
+I compared this on Git 2.98.0 with a build of the same version that has the 3.0 changes switched on. New repositories came out the same, and both refused a bare repository. Tests that clear the environment do not see these lines.
+
+If you repair `git init` followed by `git fetch`, test both directions: a SHA-256 repository with today's Git, and a SHA-1 repository with the lines above. It is easy to add `--object-format=sha256` for the first and to leave a plain `git init` for the rest. With Git 3.0 that breaks every ordinary repository. `GIT_DEFAULT_HASH=sha1 git init` keeps those working, and a Git that is too old to know the variable ignores it.
+
 ## On your own machine
 Of [27 everyday tools](https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md) most had no trouble. These did, and the list has the repairs:
 
