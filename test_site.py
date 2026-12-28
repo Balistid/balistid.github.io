@@ -24,6 +24,8 @@ class Site(unittest.TestCase):
         for page in PAGES:
             for link in re.findall(r'(?:href|src)="(/[^"#]*)"', page.read_text()):
                 target = HERE / link.lstrip("/")
+                if link == "/envcheck/":   # GitHub serves it from the envcheck repository
+                    continue
                 self.assertTrue((target / "index.html").is_file() if link.endswith("/") else target.is_file(), f"{page.parent.name}: {link}")
 
     def test_every_page_has_its_picture_for_shared_links(self):

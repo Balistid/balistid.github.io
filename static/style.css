@@ -141,3 +141,4 @@ footer p { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-block: 0; 
   h2 { break-after: avoid; }
   pre, figure, tr { break-inside: avoid; }
 }
+.links { display: flex; gap: clamp(0.8rem, 4vw, 1.5rem); }

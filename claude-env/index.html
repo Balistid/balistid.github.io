@@ -20,7 +20,7 @@
 </head>
 <body>
 <header class="band">
-<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><a href="/about/">About</a></nav>
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><span class="links"><a href="/envcheck/">envcheck</a><a href="/about/">About</a></span></nav>
 <h1>A variable gets past Claude Code&#x27;s <code>.env</code> rule</h1>
 <dl class="pair"><div class="says"><dt>Your rule</dt><dd><code>&quot;deny&quot;: [&quot;Read(./.env)&quot;]</code></dd></div><div class="does"><dt>Still reads it</dt><dd><code>cat .env; echo &quot;$FOO&quot;</code></dd></div></dl>
 <p><time datetime="2026-12-27">27 December 2026</time>. Tested and drafted by AI agents, published by <a href="/about/">Jvc0n</a>.</p>
