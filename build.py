@@ -41,7 +41,7 @@ PAGE = """<!DOCTYPE html>
 {script}</head>
 <body>
 <header class="band">
-<nav><a class="logo" href="/" aria-label="Balistid Lab"></a>{about}</nav>
+<nav><a class="logo" href="/" aria-label="Balistid Lab"></a><span class="links"><a href="/envcheck/">envcheck</a>{about}</span></nav>
 {hero}
 </header>
 <main>
