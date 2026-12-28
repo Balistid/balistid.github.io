@@ -85,7 +85,7 @@
 </table></div>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-24-git-3">The full table</a> has 29 projects, also the ones that passed, such as Terraform, Buildkite and CMake, with the exact messages and the scripts.</p>
 <h2>Do you maintain a tool that calls git?</h2>
-<p>You can run your own tests with the new defaults today, without building Git 3.0. Put this on the step that runs the tests, not on the whole job, or your checkout may fail first. It needs Git 2.45 or newer:</p>
+<p>You can run your own tests with the new defaults today, without building Git 3.0. Put this on the step that runs the tests, not on the whole job, or your checkout may fail first. It needs Git 2.45 or newer, an older one skips some of the lines without a word:</p>
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha256
   GIT_DEFAULT_REF_FORMAT: reftable
@@ -95,8 +95,13 @@
   GIT_CONFIG_KEY_1: init.defaultBranch
   GIT_CONFIG_VALUE_1: main
 </code></pre></div>
-<p>I compared this on Git 2.98.0 with a build of the same version that has the 3.0 changes switched on. New repositories came out the same, and both refused a bare repository. Tests that clear the environment do not see these lines.</p>
-<p>If you repair <code>git init</code> followed by <code>git fetch</code>, test both directions: a SHA-256 repository with today's Git, and a SHA-1 repository with the lines above. It is easy to add <code>--object-format=sha256</code> for the first and to leave a plain <code>git init</code> for the rest. With Git 3.0 that breaks every ordinary repository. <code>GIT_DEFAULT_HASH=sha1 git init</code> keeps those working, and a Git that is too old to know the variable ignores it.</p>
+<p>I compared this on Git 2.98.0 with a build of the same version that has the 3.0 changes switched on. New repositories came out the same, and both refused a bare repository. Three limits:</p>
+<ul>
+<li>Tests that clear the environment do not see these lines. If you use <code>GIT_CONFIG_COUNT</code> already, add the two settings after yours and raise the number.</li>
+<li>The first two lines win over <code>init.defaultObjectFormat</code> and <code>init.defaultRefFormat</code>. If your tool sets one of those as a repair, it fails here, although Git 3.0 would respect it.</li>
+<li>Git 3.0 also removes commands, such as <code>git whatchanged</code> and <code>git pack-redundant</code>. These lines do not.</li>
+</ul>
+<p>If you repair <code>git init</code> followed by <code>git fetch</code>, test both directions: a SHA-256 repository with today's Git, and a SHA-1 repository with the lines above. It is easy to add <code>--object-format=sha256</code> for the first and to leave a plain <code>git init</code> for the rest. With Git 3.0 that breaks every ordinary repository. <code>GIT_DEFAULT_HASH=sha1 git init</code> for the SHA-1 case keeps those working, and a Git that is too old to know the variable ignores it.</p>
 <h2>On your own machine</h2>
 <p>Of <a href="https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md">27 everyday tools</a> most had no trouble. These did, and the list has the repairs:</p>
 <ul>
