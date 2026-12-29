@@ -1,4 +1,4 @@
-title: npm 10 silently ignores `min-release-age`
+title: npm 10 ignores `min-release-age`
 date: 2026-12-26
 summary: The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.
 says: You write: `min-release-age=7`
