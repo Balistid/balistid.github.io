@@ -53,6 +53,7 @@ Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 
 ## Where a new npm still lets a young version in
 - **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it.
 - **Global installs.** `npm install -g` does not read the project's files, so the `engines` line does not help here and npm 10 stays silent. Update npm first, then put the setting in the `.npmrc` in your home folder too. In GitHub Actions, `setup-node` with `registry-url` makes npm read another file, so set `NPM_CONFIG_MIN_RELEASE_AGE: 7` under `env`.
+- **Somebody else's project.** If the setting is only in your home folder, one line in the project's own `.npmrc`, `min-release-age=0`, switches it off there. I tried npm 11.21.3 and 12.2.3, and both took the young version. `NPM_CONFIG_MIN_RELEASE_AGE=7` in the environment beats that line, but not a `min-release-age-exclude[]` line in the project.
 - **A private registry without dates.** If it sends no publish times, npm installs the young version and says nothing. `npm view some-package time` shows if you get them.
 - **Update bots.** Hosted ones have their own setting: `cooldown` in Dependabot, `minimumReleaseAge` in Renovate.
 
