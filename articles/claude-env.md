@@ -36,7 +36,7 @@ This goes into `.claude/settings.json` in the top folder of your project:
 }
 ```
 
-If the file has a `permissions` or a `sandbox` part already, add the lines to it. A second part with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.
+If the file has a `permissions` or a `sandbox` part already, add the lines to it, and the rule to the `deny` list that is already there. A second part or list with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.
 
 You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.
 

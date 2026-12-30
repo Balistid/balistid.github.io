@@ -48,7 +48,7 @@
   }
 }
 </code></pre></div>
-<p>If the file has a <code>permissions</code> or a <code>sandbox</code> part already, add the lines to it. A second part with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.</p>
+<p>If the file has a <code>permissions</code> or a <code>sandbox</code> part already, add the lines to it, and the rule to the <code>deny</code> list that is already there. A second part or list with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.</p>
 <p>You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.</p>
 <p><strong>List every file, in both places.</strong> For a second one in the folder <code>api</code> it looks like this:</p>
 <pre><code>&quot;deny&quot;: [&quot;Read(./.env)&quot;, &quot;Read(./api/.env)&quot;]
