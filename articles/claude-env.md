@@ -12,7 +12,7 @@ Claude Code writes such lines on its own. I took 41 commands with which it had o
 
 Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.
 
-It concerns you less if you approve commands yourself: Claude Code asks before these 6. Still, `grep -rn TOKEN .` showed a value from the file without asking, in a project whose `.gitignore` does not list `.env`.
+It concerns you less in Manual mode, where you approve commands yourself: Claude Code asks before these 6. Still, `grep -rn TOKEN .` showed a value from the file without asking, in a project whose `.gitignore` does not list `.env`. Newer versions [usually start in auto mode](https://code.claude.com/docs/en/permission-modes), where another model decides. I didn't test that.
 
 ## The settings that held
 
@@ -36,7 +36,7 @@ This goes into `.claude/settings.json` in the top folder of your project:
 }
 ```
 
-If the file has a `permissions` part already, add the rule to its `deny` list. A second `permissions` part replaces the first one without a warning. An older rule in the settings in your home folder can stay.
+If the file has a `permissions` or a `sandbox` part already, add the lines to it, and the rule to the `deny` list that is already there. A second part or list with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.
 
 You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.
 
@@ -77,16 +77,18 @@ I tried to get around my own advice, and [this is what worked](https://github.co
 
 - A file that you did not list.
 - `excludedCommands` in any of your settings files, also the one in your home folder. Those commands run outside the sandbox. A script started that way read my `.env`, and both checks still looked good.
-- A missing `allowUnsandboxedCommands: false`. Without it Claude Code can simply ask to leave the sandbox.
+- A missing `allowUnsandboxedCommands: false`, or a `true` in `.claude/settings.local.json`, which wins. Without the `false` Claude Code can simply ask to leave the sandbox.
 - A `.env` that is in Git already. `git show HEAD:.env` still prints it.
 - Keys that you exported in your terminal. `printenv` still prints them.
 
-Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter out of the project.
+Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter off this computer, or at least in an account that Claude Code doesn't run in. Another folder is not enough, it can read most of your files.
 
 And put `.env` into `.gitignore`. With the rule alone, Claude Code can copy the file to `/tmp` when it takes a snapshot of your project.
 
 ## How I tested it
 
 No AI took part in the replay: a script gave Claude Code the commands. The values were made up and there was no network. The 41 commands come from one small project and are much alike, so 6 of 41 is not a rate for your project. I used Linux only.
+
+**Corrected on 30 December:** the text did not mention auto mode, a second `sandbox` part and the local settings file, and it said that keys are safe outside the project.
 
 [fullstack.school](https://fullstack.school/claude-code-read-env/) tested twelve other commands before me, also with the sandbox as the answer. My [commands, scripts and results](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards) are public.

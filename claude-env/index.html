@@ -30,7 +30,7 @@
 <p>The rule stops the Read tool and a plain <code>cat .env</code>. But with a variable such as <code>$FOO</code> on the same line, the command ran and showed the file. This gap was <a href="https://github.com/anthropics/claude-code/issues/107987">reported</a> in November. It was still there on 27 December in 2.1.358, the newest version that day.</p>
 <p>Claude Code writes such lines on its own. I took 41 commands with which it had opened a <code>.env</code> during ordinary work, and ran them again with the rule. <strong>6 of 41 still opened the file</strong>, all 6 with a <code>$</code>. With the rule and the sandbox together it was 0 of 41, also without asking.</p>
 <p>Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a <code>.env</code>, and <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs">494 of them</a>, 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.</p>
-<p>It concerns you less if you approve commands yourself: Claude Code asks before these 6. Still, <code>grep -rn TOKEN .</code> showed a value from the file without asking, in a project whose <code>.gitignore</code> does not list <code>.env</code>.</p>
+<p>It concerns you less in Manual mode, where you approve commands yourself: Claude Code asks before these 6. Still, <code>grep -rn TOKEN .</code> showed a value from the file without asking, in a project whose <code>.gitignore</code> does not list <code>.env</code>. Newer versions <a href="https://code.claude.com/docs/en/permission-modes">usually start in auto mode</a>, where another model decides. I didn't test that.</p>
 <h2>The settings that held</h2>
 <p><strong>What you need:</strong> nothing more on a Mac, says the <a href="https://code.claude.com/docs/en/sandbox-setup">documentation</a>. On Linux and WSL2 install <code>bubblewrap</code> and <code>socat</code>, and Ubuntu <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more">needs one more step</a>. Windows without WSL2 has no sandbox. Where the sandbox is missing, Claude Code does not start with the settings below, also for a colleague who gets them through Git.</p>
 <p>This goes into <code>.claude/settings.json</code> in the top folder of your project:</p>
@@ -48,7 +48,7 @@
   }
 }
 </code></pre></div>
-<p>If the file has a <code>permissions</code> part already, add the rule to its <code>deny</code> list. A second <code>permissions</code> part replaces the first one without a warning. An older rule in the settings in your home folder can stay.</p>
+<p>If the file has a <code>permissions</code> or a <code>sandbox</code> part already, add the lines to it, and the rule to the <code>deny</code> list that is already there. A second part or list with the same name replaces the first one without a warning, and the check below may not show it. An older rule in the settings in your home folder can stay.</p>
 <p>You need both halves. The sandbox stops commands but not the Read tool. The rule stops the Read tool but not every command.</p>
 <p><strong>List every file, in both places.</strong> For a second one in the folder <code>api</code> it looks like this:</p>
 <pre><code>&quot;deny&quot;: [&quot;Read(./.env)&quot;, &quot;Read(./api/.env)&quot;]
@@ -73,14 +73,15 @@
 <ul>
 <li>A file that you did not list.</li>
 <li><code>excludedCommands</code> in any of your settings files, also the one in your home folder. Those commands run outside the sandbox. A script started that way read my <code>.env</code>, and both checks still looked good.</li>
-<li>A missing <code>allowUnsandboxedCommands: false</code>. Without it Claude Code can simply ask to leave the sandbox.</li>
+<li>A missing <code>allowUnsandboxedCommands: false</code>, or a <code>true</code> in <code>.claude/settings.local.json</code>, which wins. Without the <code>false</code> Claude Code can simply ask to leave the sandbox.</li>
 <li>A <code>.env</code> that is in Git already. <code>git show HEAD:.env</code> still prints it.</li>
 <li>Keys that you exported in your terminal. <code>printenv</code> still prints them.</li>
 </ul>
-<p>Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter out of the project.</p>
+<p>Claude Code can also change this settings file itself, and hooks and local MCP servers run outside the sandbox. So keep the keys that really matter off this computer, or at least in an account that Claude Code doesn't run in. Another folder is not enough, it can read most of your files.</p>
 <p>And put <code>.env</code> into <code>.gitignore</code>. With the rule alone, Claude Code can copy the file to <code>/tmp</code> when it takes a snapshot of your project.</p>
 <h2>How I tested it</h2>
 <p>No AI took part in the replay: a script gave Claude Code the commands. The values were made up and there was no network. The 41 commands come from one small project and are much alike, so 6 of 41 is not a rate for your project. I used Linux only.</p>
+<p><strong>Corrected on 30 December:</strong> the text did not mention auto mode, a second <code>sandbox</code> part and the local settings file, and it said that keys are safe outside the project.</p>
 <p><a href="https://fullstack.school/claude-code-read-env/">fullstack.school</a> tested twelve other commands before me, also with the sandbox as the answer. My <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-env-guards">commands, scripts and results</a> are public.</p>
 </main>
 <footer>
