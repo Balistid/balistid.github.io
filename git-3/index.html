@@ -38,15 +38,16 @@
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha256
 </code></pre></div>
-<p>If a step fails now, expect the same from Git 3.0. Delete the branch afterwards: merged, the line would stop the checkout for everybody.</p>
-<p>Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, <code>actions/checkout</code> reuses it and the test passes without proving anything. After the test delete that folder, and the uv cache if you use uv.</p>
+<p>If a step fails now, expect the same from Git 3.0, unless you already set <code>init.defaultObjectFormat</code>: this line overrides it. Delete the branch afterwards: merged, the line would stop the checkout for everybody.</p>
+<p>Use a machine from GitHub. On your own runner the work folder must be empty: if an old checkout is still there, <code>actions/checkout</code> reuses it and the test passes without proving anything. After the test delete that folder.</p>
+<p>If you use uv, delete its cache before the test and after it, on a machine from GitHub too: <code>setup-uv</code> can bring back an old one, so set <code>enable-cache: false</code> for the test. With an old cache uv passes and proves nothing.</p>
 <p>The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.</p>
 <h2>Repair it</h2>
 <p>The same line with <code>sha1</code> keeps the old behaviour, also with Git 3.0:</p>
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha1
 </code></pre></div>
-<p>On your own machine, and in a job that runs pre-commit, use this. The command needs Git 2.47 or newer:</p>
+<p>On your own machine, and in a job that runs pre-commit, use this, in a job as a step before the checkout. The command needs Git 2.47 or newer:</p>
 <div class="copy"><pre><code>git config --global init.defaultObjectFormat sha1
 </code></pre></div>
 <p>With today's Git a job passes with or without the repair. To see that the <code>GIT_DEFAULT_HASH: sha1</code> line really works, run <code>git config --global init.defaultObjectFormat sha256</code> in a step before the checkout. The job should still pass. Then remove that step. This does not test the <code>git config</code> repair: it overwrites the same setting, so pre-commit fails here even if your repair is right. Do this only on a machine from GitHub: on your own runner the setting stays and breaks later jobs.</p>
@@ -106,13 +107,13 @@
 <p>Of <a href="https://github.com/Balistid/balistid-lab/blob/main/experiments/2026-12-24-git-3/everyday-tools.md">27 everyday tools</a> most had no trouble. These did, and the list has the repairs:</p>
 <ul>
 <li><strong>git push</strong> from a new repository to an empty SHA-1 one. Set <code>sha1</code> as above before you run <code>git init</code>, afterwards it does not convert the repository.</li>
-<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository: <code>mismatched algorithms: client sha256; server sha1</code>. For uv either <code>sha1</code> setting helps, for pre-commit only the <code>git config</code> one.</li>
+<li><strong>uv</strong> and <strong>pre-commit</strong> with a git repository: <code>mismatched algorithms: client sha256; server sha1</code>. For uv either <code>sha1</code> setting helps, but if it has failed already, run <code>uv cache clean</code> once. For pre-commit only the <code>git config</code> one helps.</li>
 <li><strong>Composer</strong> with a git repository, for another reason. The next part is about it.</li>
 <li><strong>Git before 2.45, jj and gitui</strong> cannot open a folder that Git 3.0 cloned. Ubuntu 24.04 has Git 2.43, so you can meet this when you share a folder with a container.</li>
 </ul>
 <h2>Composer</h2>
 <p>This comes from another new default. Git 3.0 refuses a bare repository that you did not name, and Composer keeps such copies in its cache. With a package from a plain git repository, <code>composer update</code> stops with <code>fatal: cannot use bare repository</code>, and so does <code>composer install</code> if the lock file has no zip for that package. In my tests with Composer 2.11.4 a package from Packagist was fine, and so was a public one from GitHub, which Composer got through the GitHub API as a zip. With <code>"no-api": true</code> for that repository, <code>composer update</code> stopped too. Expect the same when the API limit is used up, because Composer then clones instead.</p>
-<p>To see today if your project is hit, copy it without the <code>vendor</code> folder (or your own <code>vendor-dir</code>), open a new terminal in the copy and run this. It needs Git 2.38 or newer:</p>
+<p>To see today if your project is hit, copy it without the <code>vendor</code> folder (or your own <code>vendor-dir</code>), open a new terminal in the copy and run this. It needs Git 2.38 or newer. On Windows use Git Bash, another terminal does not know these lines:</p>
 <div class="copy"><pre><code>export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=explicit
 export COMPOSER_CACHE_DIR=$(mktemp -d)
 composer install --no-scripts &amp;&amp; composer update --no-scripts
@@ -126,6 +127,7 @@ composer install --no-scripts &amp;&amp; composer update --no-scripts
 <p><a href="https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default">stackness.dev</a> described the failure and both repairs in October and expected it for <code>actions/checkout</code>. Alpesh Kumar <a href="https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/">tested the other changes in Git 3.0</a>. A user <a href="https://github.com/actions/checkout/issues/1843#issuecomment-7938851925">warned GitHub</a> on 22 December. New here are the tools run whole.</p>
 <h2>What I do not know</h2>
 <p>The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.</p>
+<p><strong>Corrected on 30 December:</strong> the text did not say that an old uv cache makes the test pass, that uv needs <code>uv cache clean</code> after it has failed once, and that the Composer check needs Git Bash on Windows.</p>
 <p><strong>Corrected on 26 December:</strong> the first version said that <code>GIT_DEFAULT_HASH: sha1</code> also helps pre-commit. There only the <code>git config</code> repair does. It also did not say that the check cannot test that second repair.</p>
 <p>When GitHub repairs the action or Git 3.0 gets a date, I will write it at the top of this page. New articles are in the <a href="/feed.xml">feed</a>.</p>
 </main>
