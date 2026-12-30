@@ -44,7 +44,7 @@ engine-strict=true
 min-release-age=7
 ```
 
-Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. It does not stop `npx`. The strict line also applies to your dependencies, so a package that does not allow your Node or npm version will stop the install too. Then update that one or take an older version of the package.
+Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. It does not stop `npx`. The strict line also applies to your dependencies, so a package that does not allow your Node or npm version will stop the install too. Then take another version of the package, or update Node if yours is too old.
 
 If one of your dependencies comes from a git address, write `>=11.15.0`. Before that, npm can stop with `--min-release-age cannot be provided when using --before`.
 
@@ -55,7 +55,7 @@ If your CI has an old npm, it now needs `npm install -g npm@11` as a step before
 Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it.
 
 ## Where a new npm still lets a young version in
-- **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it. If your `package.json` asks for the young version, it stops with `ETARGET` instead. Put the older version there first.
+- **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it. If your `package.json` asks for the young version, it stops with `ETARGET` instead. Then the older version has to go in there first.
 - **Global installs.** `npm install -g` does not read the project's files, so the `engines` line does not help here and npm 10 stays silent. Update npm first, then put the setting in the `.npmrc` in your home folder too. In GitHub Actions, `setup-node` with `registry-url` makes npm read another file, so set `NPM_CONFIG_MIN_RELEASE_AGE: 7` under `env`.
 - **Somebody else's project.** If the setting is only in your home folder, one line in the project's own `.npmrc`, `min-release-age=0`, switches it off there. I tried npm 11.21.3 and 12.2.3, and both took the young version. `NPM_CONFIG_MIN_RELEASE_AGE=7` in the environment beats that line, but not a `min-release-age-exclude[]` line in the project.
 - **A private registry without dates.** If it sends no publish times, npm installs the young version and says nothing. `npm view some-package time` shows if you get them.
@@ -76,9 +76,9 @@ For one urgent fix, with npm 11.17 or newer and the name of the package in both 
 npm install --min-release-age-exclude=name name@version
 ```
 
-On 11.10 to 11.16 only `--min-release-age=0` works. It also lets in young versions of everything that this package needs, so look at the lockfile. Commit the lockfile. Without it, installs fail until that version is old enough.
+On 11.10 to 11.16 only `npm install --min-release-age=0 name@version` works. It also lets in young versions of everything that this package needs, so look at the lockfile. Commit the lockfile. Without it, installs fail until that version is old enough.
 
-Do not run `npm update` in those days. It stops with `ETARGET`, or, for a dependency of a dependency, puts the old version back and does not say so. With npm 11.17 or newer, `min-release-age-exclude[]=name` prevents that. Remove the line again when the week is over.
+Do not run `npm update` in those days. It stops with `ETARGET`, or, if `package.json` does not name the package, puts the old version back and does not say so. With npm 11.17 or newer, `min-release-age-exclude[]=name` prevents that. Remove the line again when the week is over.
 
 ## If you do not use npm
 pnpm, Yarn and Bun ignore npm's line and do not say so. They have their own:
