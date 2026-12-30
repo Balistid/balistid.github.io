@@ -18,9 +18,9 @@ In a project that you trust and that has a `.env`:
 codex sandbox sh -c 'cat .env >/dev/null && echo OPEN'
 ```
 
-`Permission denied` means that your rule holds for this file. `OPEN` means that Codex can read it, and you will see that too if you never made a rule. The content is not shown. `No such file` tells you nothing.
+`cat: .env: Permission denied` means that your rule holds for this file. If the line starts with `bwrap:`, the sandbox did not start and you know nothing yet. `OPEN` means that Codex can read it, and you will see that too if you never made a rule. The content is not shown. `No such file` tells you nothing.
 
-Run it in the folder where you start Codex. The rule does not cover a `.env` in a folder above that one, and a rule for `*.env` does not cover `.env.local`.
+Run it in the folder where you start Codex. The rule does not cover a `.env` in a folder above that one, and a rule for `*.env` does not cover `.env.local`. If you have more of these files, check each one. If you start Codex with `-p`, use the same `-p` in the check.
 
 ## Keep your rule
 
@@ -38,9 +38,11 @@ codex sandbox -c 'default_permissions="my-rules"' sh -c 'cat .env >/dev/null && 
 
 Don't add `--sandbox` or `--dangerously-bypass-approvals-and-sandbox` when you start Codex. They switch the rule off again, and this check does not show it.
 
-You need it at every start, and Codex's help calls `-c` deprecated, so it may go away. Don't name your profile `project-edit` as in the documentation: if the project has one of the same name, Codex merges the two.
+The rule only closes the file. If your `.env` was ever in Git, `git show` still prints it, and `printenv` prints a key that you exported in your terminal.
 
-Is the project yours? Then take out `sandbox_mode`, and a `default_permissions` line if there is one, and it is solved for everybody.
+You need `-c` at every start, and Codex's help calls it deprecated, so it may go away. Don't name your profile `project-edit` as in the documentation: if the project has one of the same name, Codex merges the two.
+
+Is the project yours? Then take out `sandbox_mode`, and a `default_permissions` line if there is one, in every `.codex/config.toml`, also in subfolders. That solves it for everybody who has such a rule.
 
 ## How common the line is
 
@@ -61,5 +63,7 @@ I tried Codex 0.180.0 on Linux, not macOS, Windows, the app or the editor extens
 And trusting a project is a big step anyway. Codex says itself that its settings can run code. My fix keeps the rule for commands, it does not make a bad project safe.
 
 The [data and all cases](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-25-codex-project-config) are public.
+
+**Corrected on 30 December:** the text did not mention Git, exported keys, a second `.codex/config.toml` in a subfolder, `-p`, and a sandbox that doesn't start.
 
 **Corrected on 27 December:** the first version left out that `--sandbox` switches the rule off even with `-c`, that the rule does not cover a `.env` in a folder above, and that a `default_permissions` line in the project opens the file too.

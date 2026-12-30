@@ -23,7 +23,7 @@ Run this in the folder of your project. It only prints a number:
 grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 ```
 
-- `0` is good. The commands above hide your values. Two exceptions I know of. A `#` comment is shown up to its first `=`, so `# old password: ...` without a `=` is shown whole. And rarely they show the last piece of a long value.
+- `0` is good. The commands above hide your values. Two exceptions I know of. A `#` comment is shown up to its first `=`, so `# old password: ...` without a `=` is shown whole, and so is an old private key that you commented out. And rarely they show the last piece of a long value.
 - `1` or more means that some lines don't start with `NAME=`. Often that is a private key or the JSON file of a Google service account. The commands above would show these lines.
 
 Do you have a `.env.local` or similar files? Run it for each of them.
@@ -31,7 +31,7 @@ Do you have a `.env.local` or similar files? Run it for each of them.
 ## What to do
 
 - Has a key been printed to an agent or gone to Git? Treat it as leaked: revoke it and make a new one. Deleting the line is not enough.
-- Keep the key in a file outside the project and put only its path in `.env`. Or write it on one line, with `\n` where a new line was: `KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"`. Then try whether your app still reads it.
+- Keep the key in a file outside the project and put only its path in `.env`. Or write it on one line, with `\n` where a new line was: `KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"`. Then try whether your app still reads it. This only keeps the key out of a list of names: an agent can still open the file.
 - Did you make your `.env.example` with `sed 's/=.*/=/' .env`? Then look into it. The key can be in there too, and that file goes to Git.
 
 To see only the names, this is safer. It never printed a piece of a key in my test with 960 keys, but it leaves out names in small letters, indented names and `NAME = value` with spaces:
@@ -51,5 +51,7 @@ Codex and Claude Code had to publish a small package, and the token for it was m
 I don't know how many people have such a key in their `.env`. The dotenv libraries for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one in their own documentation.
 
 The [numbers, the scripts and a record of every run](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token) are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.
+
+**Corrected on 30 December:** a private key behind `#` was missing in the exceptions, and the text did not say that an agent can open a key file outside the project too.
 
 **Corrected on 26 December:** the first version said that all runs are public. For 29 of them it is only the outline.
