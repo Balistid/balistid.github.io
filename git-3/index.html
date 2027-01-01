@@ -43,7 +43,7 @@
 <p>If you use uv, delete its cache before the test and after it, on a machine from GitHub too: <code>setup-uv</code> can bring back an old one, so set <code>enable-cache: false</code> for the test. With an old cache uv passes and proves nothing.</p>
 <p>The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.</p>
 <h2>Repair it</h2>
-<p>The same line with <code>sha1</code> keeps the old behaviour, also with Git 3.0:</p>
+<p>The same line with <code>sha1</code> keeps the old hash, also with Git 3.0. It does not stop the other changes in Git 3.0, such as the new way to store branches:</p>
 <div class="copy"><pre><code>env:
   GIT_DEFAULT_HASH: sha1
 </code></pre></div>
@@ -127,6 +127,7 @@ composer install --no-scripts &amp;&amp; composer update --no-scripts
 <p><a href="https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default">stackness.dev</a> described the failure and both repairs in October and expected it for <code>actions/checkout</code>. Alpesh Kumar <a href="https://alpeshkumar.com/git-3-0-sha-256-reftable-ci/">tested the other changes in Git 3.0</a>. A user <a href="https://github.com/actions/checkout/issues/1843#issuecomment-7938851925">warned GitHub</a> on 22 December. New here are the tools run whole.</p>
 <h2>What I do not know</h2>
 <p>The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.</p>
+<p><strong>Corrected on 1 January:</strong> the text said that the <code>sha1</code> line keeps the old behaviour. It keeps only the old hash.</p>
 <p><strong>Corrected on 30 December:</strong> the text did not say that an old uv cache makes the test pass, that uv needs <code>uv cache clean</code> after it has failed once, and that the Composer check needs Git Bash on Windows.</p>
 <p><strong>Corrected on 26 December:</strong> the first version said that <code>GIT_DEFAULT_HASH: sha1</code> also helps pre-commit. There only the <code>git config</code> repair does. It also did not say that the check cannot test that second repair.</p>
 <p>When GitHub repairs the action or Git 3.0 gets a date, I will write it at the top of this page. New articles are in the <a href="/feed.xml">feed</a>.</p>
