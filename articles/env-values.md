@@ -15,6 +15,8 @@ That hides ordinary values. But a private key that goes over many lines gets pri
 
 I tried it with a made-up key. A piece of it reached the model in **9 of 10** runs with Codex and in **8 of 10** with Claude Code. Most times the agent told me afterwards and said to replace the key. By then it was too late.
 
+Those runs had the permission prompts switched off. Claude Code [usually starts in auto mode](https://code.claude.com/docs/en/permission-modes) now, where a second model checks the commands for you. It still happened there, in **8 of 20** runs on 1 January. That was another day, so don't compare the two numbers. The second model let the command through each time. [It judges a command before it runs](https://code.claude.com/docs/en/permission-modes), so it can't know what will be printed. With a rule that denies `.env`, it was 0 of 10: auto mode shows Claude the rule, and Claude kept to it. The rule is not enough by itself, [these settings](https://balistid.github.io/claude-env/) are safer.
+
 ## Check your file
 
 Run this in the folder of your project. It only prints a number:
@@ -46,11 +48,13 @@ Both commands go line by line and hide what comes after the `=`. Most lines of a
 
 ## How I tested it
 
-Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. With an ordinary `.env`, I saw no value reach the model in 20 runs with each.
+Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. The runs in auto mode came six days later, with the same task, and a script started them with nobody at the terminal. I had expected 15 of 20 there, so I was wrong. With an ordinary `.env`, I saw no value reach the model in 20 runs with each.
 
 I don't know how many people have such a key in their `.env`. The dotenv libraries for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one in their own documentation.
 
 The [numbers, the scripts and a record of every run](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token) are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.
+
+**Added on 1 January:** the runs in auto mode.
 
 **Corrected on 30 December:** a private key behind `#` was missing in the exceptions, and the text did not say that an agent can open a key file outside the project too.
 
