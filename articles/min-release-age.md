@@ -100,7 +100,15 @@ pnpm, Yarn and Bun ignore npm's line and do not say so. They have their own:
 | Yarn <small>4.10+</small> | `.yarnrc.yml` | `npmMinimalAgeGate: 7d` (on 4.10 write `10080`) |
 | Bun <small>1.3+</small> | `bunfig.toml`, under `[install]` | `minimumReleaseAge = 604800` (seconds) |
 
-pnpm 11 and newer wait one day by default, unless only a younger version fits. With the line above, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under `minimumReleaseAgeExclude` in pnpm, `npmPreapprovedPackages` in Yarn or `minimumReleaseAgeExcludes` in Bun. Yarn waits a day since 4.15. `bunx` does not read the project's file. For it the setting belongs in `~/.bunfig.toml`, and a version it already has in its cache runs even then.
+**Old versions of pnpm and Bun ignore their own line too, and say nothing.** I tried pnpm 9.15.9 and 10.15.1, and Bun 1.2.23. Yarn 4.9.4 stops with an error.
+
+With pnpm your own version can be new and it still happens: if `packageManager` in `package.json` names an old pnpm, a new one switches to it, and the setting is gone. pnpm 12.31.0 did that, and so did Corepack. It seems to be rare: of 677 public projects that set it and pin an exact pnpm, 17 pin one older than 10.16. If yours does, write a newer version there, and put this into the same `package.json`. If there is an `engines` already, add only the `pnpm` part to it. Then an old pnpm stops with `ERR_PNPM_UNSUPPORTED_ENGINE`:
+
+```copy
+"engines": { "pnpm": ">=10.16.0" }
+```
+
+pnpm 11 and newer wait one day by default, unless only a younger version fits. With `minimumReleaseAge` set, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under `minimumReleaseAgeExclude` in pnpm, `npmPreapprovedPackages` in Yarn or `minimumReleaseAgeExcludes` in Bun. Yarn waits a day since 4.15. `bunx` does not read the project's file. For it the setting belongs in `~/.bunfig.toml`, and a version it already has in its cache runs even then.
 
 ## How I counted
 I found 5,612 public repositories with the npm setting turned on.
@@ -110,7 +118,7 @@ I found 5,612 public repositories with the npm setting turned on.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
 
-**Corrected on 1 January:** that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, `devEngines`, and what to do if you have to stay on npm 10. The title named npm 10.
+**Corrected on 1 January:** that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, `devEngines`, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.
 
 **Corrected on 30 December:** for an urgent fix the text only had `--min-release-age=0`, which lets in more than the one package. It also did not mention workspaces, git dependencies, `npx` with an exception and Node 22.22.2.
 

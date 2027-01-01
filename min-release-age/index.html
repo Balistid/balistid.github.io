@@ -108,7 +108,11 @@ min-release-age=7
 </tr>
 </tbody>
 </table></div>
-<p>pnpm 11 and newer wait one day by default, unless only a younger version fits. With the line above, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under <code>minimumReleaseAgeExclude</code> in pnpm, <code>npmPreapprovedPackages</code> in Yarn or <code>minimumReleaseAgeExcludes</code> in Bun. Yarn waits a day since 4.15. <code>bunx</code> does not read the project's file. For it the setting belongs in <code>~/.bunfig.toml</code>, and a version it already has in its cache runs even then.</p>
+<p><strong>Old versions of pnpm and Bun ignore their own line too, and say nothing.</strong> I tried pnpm 9.15.9 and 10.15.1, and Bun 1.2.23. Yarn 4.9.4 stops with an error.</p>
+<p>With pnpm your own version can be new and it still happens: if <code>packageManager</code> in <code>package.json</code> names an old pnpm, a new one switches to it, and the setting is gone. pnpm 12.31.0 did that, and so did Corepack. It seems to be rare: of 677 public projects that set it and pin an exact pnpm, 17 pin one older than 10.16. If yours does, write a newer version there, and put this into the same <code>package.json</code>. If there is an <code>engines</code> already, add only the <code>pnpm</code> part to it. Then an old pnpm stops with <code>ERR_PNPM_UNSUPPORTED_ENGINE</code>:</p>
+<div class="copy"><pre><code>&quot;engines&quot;: { &quot;pnpm&quot;: &quot;&gt;=10.16.0&quot; }
+</code></pre></div>
+<p>pnpm 11 and newer wait one day by default, unless only a younger version fits. With <code>minimumReleaseAge</code> set, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under <code>minimumReleaseAgeExclude</code> in pnpm, <code>npmPreapprovedPackages</code> in Yarn or <code>minimumReleaseAgeExcludes</code> in Bun. Yarn waits a day since 4.15. <code>bunx</code> does not read the project's file. For it the setting belongs in <code>~/.bunfig.toml</code>, and a version it already has in its cache runs even then.</p>
 <h2>How I counted</h2>
 <p>I found 5,612 public repositories with the npm setting turned on.</p>
 <ul>
@@ -116,7 +120,7 @@ min-release-age=7
 <li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. I cannot see the laptops.</li>
 </ul>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
-<p><strong>Corrected on 1 January:</strong> that most of the 697 projects run only <code>npm ci</code> in their workflows stood near the end, now it stands next to the number. New: why waiting helps, <code>devEngines</code>, and what to do if you have to stay on npm 10. The title named npm 10.</p>
+<p><strong>Corrected on 1 January:</strong> that most of the 697 projects run only <code>npm ci</code> in their workflows stood near the end, now it stands next to the number. New: why waiting helps, <code>devEngines</code>, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.</p>
 <p><strong>Corrected on 30 December:</strong> for an urgent fix the text only had <code>--min-release-age=0</code>, which lets in more than the one package. It also did not mention workspaces, git dependencies, <code>npx</code> with an exception and Node 22.22.2.</p>
 <p><strong>Corrected on 26 December:</strong> the first version did not say that <code>npx</code> with an old npm is not stopped, and it gave 55 instead of 54 percent as the upper limit.</p>
 </main>
