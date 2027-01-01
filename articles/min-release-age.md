@@ -56,6 +56,15 @@ If your CI has an old npm, it now needs `npm install -g npm@11` as a step before
 
 Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it, 11.21.3 answers `7` and obeys it.
 
+## If you have to stay on npm 10
+npm 10 does not know the new setting, but it has an older one that takes a date. On Linux, when npm picks a version, this skips anything younger than seven days, for the dependencies of your dependencies too:
+
+```copy
+npm install --before="$(date -d '7 days ago' +%F)"
+```
+
+On a Mac the part in the brackets is `date -v-7d +%F`. Check that a date comes out: with an empty one npm only prints a warning and takes the young version. In CI you can set `NPM_CONFIG_BEFORE` to the same date for the whole job. Don't write a fixed date into `.npmrc`, it gets older every day. It does not check what is already in the lockfile either, and if only young versions fit, npm stops with `ETARGET`. Leave out the `engines` and `engine-strict` lines from above, they would stop npm 10. I tried it on npm 10.8.2 and 10.9.9.
+
 ## Where a new npm still lets a young version in
 - **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it. If your `package.json` asks for the young version, it stops with `ETARGET` instead. Then the older version has to go in there first.
 - **Global installs.** `npm install -g` does not read the project's files, so the `engines` line does not help here and npm 10 stays silent. Update npm first, then put the setting in the `.npmrc` in your home folder too. In GitHub Actions, `setup-node` with `registry-url` makes npm read another file, so set `NPM_CONFIG_MIN_RELEASE_AGE: 7` under `env`.
@@ -101,7 +110,7 @@ I found 5,612 public repositories with the npm setting turned on.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
 
-**Corrected on 1 January:** that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, and `devEngines`. The title named npm 10.
+**Corrected on 1 January:** that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, `devEngines`, and what to do if you have to stay on npm 10. The title named npm 10.
 
 **Corrected on 30 December:** for an urgent fix the text only had `--min-release-age=0`, which lets in more than the one package. It also did not mention workspaces, git dependencies, `npx` with an exception and Node 22.22.2.
 
