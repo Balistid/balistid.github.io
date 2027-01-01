@@ -35,7 +35,7 @@ If you use uv, delete its cache before the test and after it, on a machine from 
 The line needs Git 2.29 or newer. It does not reach Docker builds, Dagger, pre-commit, or a reusable workflow in another file.
 
 ## Repair it
-The same line with `sha1` keeps the old behaviour, also with Git 3.0:
+The same line with `sha1` keeps the old hash, also with Git 3.0. It does not stop the other changes in Git 3.0, such as the new way to store branches:
 
 ```copy
 env:
@@ -127,6 +127,8 @@ That is how Git behaves today. Do not set it for all of Git, the new default [is
 
 ## What I do not know
 The CI tools ran with today's git and only the new default switched on. That is not Git 3.0. It brings other changes too, for example a new way to store branches (reftable), and a workflow that passes here can still fail on those. GitHub can repair its action before April, and Git can still change its mind.
+
+**Corrected on 1 January:** the text said that the `sha1` line keeps the old behaviour. It keeps only the old hash.
 
 **Corrected on 30 December:** the text did not say that an old uv cache makes the test pass, that uv needs `uv cache clean` after it has failed once, and that the Composer check needs Git Bash on Windows.
 
