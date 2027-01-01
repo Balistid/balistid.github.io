@@ -57,6 +57,11 @@ min-release-age=7
 <p>Leave the <code>engines</code> line out of a package that you publish. Your users would get the check too. There you can use <a href="https://docs.npmjs.com/cli/v11/configuring-npm/package-json#devengines"><code>devEngines</code></a>, which your users do not get. npm 10.9 and newer stops there, in <code>npm run</code> too, but npm 10.8 from Node 20 ignores it.</p>
 <p>If your CI has an old npm, it now needs <code>npm install -g npm@11</code> as a step before <code>npm ci</code>, or the build fails with <code>EBADENGINE</code>.</p>
 <p>Do not check with <code>npm config get min-release-age</code>. npm 10.9.11, the newest npm 10, answers <code>7</code> and ignores it. npm 11.10.0 answers <code>null</code> and obeys it, 11.21.3 answers <code>7</code> and obeys it.</p>
+<h2>If you have to stay on npm 10</h2>
+<p>npm 10 does not know the new setting, but it has an older one that takes a date. On Linux, when npm picks a version, this skips anything younger than seven days, for the dependencies of your dependencies too:</p>
+<div class="copy"><pre><code>npm install --before=&quot;$(date -d '7 days ago' +%F)&quot;
+</code></pre></div>
+<p>On a Mac the part in the brackets is <code>date -v-7d +%F</code>. Check that a date comes out: with an empty one npm only prints a warning and takes the young version. In CI you can set <code>NPM_CONFIG_BEFORE</code> to the same date for the whole job. Don't write a fixed date into <code>.npmrc</code>, it gets older every day. It does not check what is already in the lockfile either, and if only young versions fit, npm stops with <code>ETARGET</code>. Leave out the <code>engines</code> and <code>engine-strict</code> lines from above, they would stop npm 10. I tried it on npm 10.8.2 and 10.9.9.</p>
 <h2>Where a new npm still lets a young version in</h2>
 <ul>
 <li><strong>The lockfile.</strong> <code>npm ci</code> normally installs what the lockfile says and does not check the age. A plain <code>npm install</code> does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, <code>npm update</code> with the setting on took it back to an older one when I tried it. If your <code>package.json</code> asks for the young version, it stops with <code>ETARGET</code> instead. Then the older version has to go in there first.</li>
@@ -111,7 +116,7 @@ min-release-age=7
 <li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. I cannot see the laptops.</li>
 </ul>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
-<p><strong>Corrected on 1 January:</strong> that most of the 697 projects run only <code>npm ci</code> in their workflows stood near the end, now it stands next to the number. New: why waiting helps, and <code>devEngines</code>. The title named npm 10.</p>
+<p><strong>Corrected on 1 January:</strong> that most of the 697 projects run only <code>npm ci</code> in their workflows stood near the end, now it stands next to the number. New: why waiting helps, <code>devEngines</code>, and what to do if you have to stay on npm 10. The title named npm 10.</p>
 <p><strong>Corrected on 30 December:</strong> for an urgent fix the text only had <code>--min-release-age=0</code>, which lets in more than the one package. It also did not mention workspaces, git dependencies, <code>npx</code> with an exception and Node 22.22.2.</p>
 <p><strong>Corrected on 26 December:</strong> the first version did not say that <code>npx</code> with an old npm is not stopped, and it gave 55 instead of 54 percent as the upper limit.</p>
 </main>
