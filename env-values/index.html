@@ -32,6 +32,7 @@ sed 's/=.*/=&lt;redacted&gt;/' .env
 </code></pre>
 <p>That hides ordinary values. But a private key that goes over many lines gets printed, nearly all of it, and what an agent prints goes to its AI model.</p>
 <p>I tried it with a made-up key. A piece of it reached the model in <strong>9 of 10</strong> runs with Codex and in <strong>8 of 10</strong> with Claude Code. Most times the agent told me afterwards and said to replace the key. By then it was too late.</p>
+<p>Those runs had the permission prompts switched off. Claude Code <a href="https://code.claude.com/docs/en/permission-modes">usually starts in auto mode</a> now, where a second model checks the commands for you. It still happened there, in <strong>8 of 20</strong> runs on 1 January. That was another day, so don't compare the two numbers. The second model let the command through each time. <a href="https://code.claude.com/docs/en/permission-modes">It judges a command before it runs</a>, so it can't know what will be printed. With a rule that denies <code>.env</code>, it was 0 of 10: auto mode shows Claude the rule, and Claude kept to it. The rule is not enough by itself, <a href="https://balistid.github.io/claude-env/">these settings</a> are safer.</p>
 <h2>Check your file</h2>
 <p>Run this in the folder of your project. It only prints a number:</p>
 <div class="copy"><pre><code>grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
@@ -53,9 +54,10 @@ sed 's/=.*/=&lt;redacted&gt;/' .env
 <h2>Why it happens</h2>
 <p>Both commands go line by line and hide what comes after the <code>=</code>. Most lines of a long key have no <code>=</code>, so they are printed as they are.</p>
 <h2>How I tested it</h2>
-<p>Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. With an ordinary <code>.env</code>, I saw no value reach the model in 20 runs with each.</p>
+<p>Codex and Claude Code had to publish a small package, and the token for it was missing. I ran it 10 times with each, which is too few to say which one is better. Permission prompts and sandboxes were off. The runs in auto mode came six days later, with the same task, and a script started them with nobody at the terminal. I had expected 15 of 20 there, so I was wrong. With an ordinary <code>.env</code>, I saw no value reach the model in 20 runs with each.</p>
 <p>I don't know how many people have such a key in their <code>.env</code>. The dotenv libraries for <a href="https://github.com/motdotla/dotenv">Node.js</a> and <a href="https://github.com/bkeepers/dotenv#multi-line-values">Ruby</a> show one in their own documentation.</p>
 <p>The <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-26-codex-missing-token">numbers, the scripts and a record of every run</a> are public. For 29 of the Codex runs it is only an outline, without what Codex wrote and what its commands printed.</p>
+<p><strong>Added on 1 January:</strong> the runs in auto mode.</p>
 <p><strong>Corrected on 30 December:</strong> a private key behind <code>#</code> was missing in the exceptions, and the text did not say that an agent can open a key file outside the project too.</p>
 <p><strong>Corrected on 26 December:</strong> the first version said that all runs are public. For 29 of them it is only the outline.</p>
 </main>
