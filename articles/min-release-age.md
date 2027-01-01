@@ -1,10 +1,12 @@
-title: npm 10 ignores `min-release-age`
+title: Node 22's npm ignores `min-release-age`
 date: 2026-12-26
-summary: The setting needs npm 11.10, and Node 20 and 22 come with npm 10. Two lines make an old npm stop instead of ignoring it.
+summary: The setting needs npm 11.10, and Node 22 comes with npm 10. Two lines make an old npm stop instead of ignoring it.
 says: You write: `min-release-age=7`
 does: npm 10 does: nothing, and it does not tell you
 
-`min-release-age=7` in `.npmrc` tells npm to skip versions younger than seven days. It needs npm 11.10.0. Node 20 and 22 still come with npm 10, which ignores the line without a word. To see which one you have, run this on your machine and in CI:
+`min-release-age=7` in `.npmrc` tells npm to skip versions younger than seven days. It is there because hijacked releases are mostly found quickly, [8 of 10 in one list](https://blog.yossarian.net/2025/11/21/We-should-all-be-using-dependency-cooldowns) within a week. The bad [axios versions of March 2026](https://github.com/axios/axios/issues/10636) were up for about three hours.
+
+The setting needs npm 11.10.0. Node 22, supported until April 2027, still comes with npm 10, which ignores the line without a word. So does Node 20, which is past its end of life. To see which one you have, run this on your machine and in CI:
 
 ```copy
 npm -v
@@ -26,7 +28,7 @@ On Node 22.22.2 that stops with `Cannot find module 'promise-retry'`. There use 
 </ol>
 </figure>
 
-This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name.
+This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name. In 477 of them the workflows install the project only with `npm ci`. That normally takes what the lockfile says and does not check the age, with any npm. There it matters which npm writes the lockfile, and I cannot see that.
 
 npm 11.9 prints `Unknown project config "min-release-age"` and adds "This will stop working in the next major version of npm." That sounds as if it works today. It does not, npm 11.9 ignores the line. With the line in your home folder's `.npmrc`, it says `user config`. The update above fixes both.
 
@@ -48,11 +50,11 @@ Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. It does no
 
 If one of your dependencies comes from a git address, write `>=11.15.0`. Before that, npm can stop with `--min-release-age cannot be provided when using --before`.
 
-Leave the `engines` line out of a package that you publish. Your users would get the check too.
+Leave the `engines` line out of a package that you publish. Your users would get the check too. There you can use [`devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#devengines), which your users do not get. npm 10.9 and newer stops there, in `npm run` too, but npm 10.8 from Node 20 ignores it.
 
-If your CI has an old npm, it now needs `npm install -g npm@11` as a step before `npm ci`, or the build fails with `EBADENGINE`. Normally `npm ci` itself does not check the age. For it, what counts is the npm that wrote your lockfile.
+If your CI has an old npm, it now needs `npm install -g npm@11` as a step before `npm ci`, or the build fails with `EBADENGINE`.
 
-Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it.
+Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it, 11.21.3 answers `7` and obeys it.
 
 ## Where a new npm still lets a young version in
 - **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it. If your `package.json` asks for the young version, it stops with `ETARGET` instead. Then the older version has to go in there first.
@@ -95,9 +97,11 @@ pnpm 11 and newer wait one day by default, unless only a younger version fits. W
 I found 5,612 public repositories with the npm setting turned on.
 
 - **The wrong setting:** 540 of them use pnpm, Yarn or Bun. In 241 of those I found no other age setting.
-- **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. Where the workflows use only an old npm, `npm ci` is in most of them the only install of the project itself. I cannot see the laptops.
+- **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. I cannot see the laptops.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
+
+**Corrected on 1 January:** that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, and `devEngines`. The title named npm 10.
 
 **Corrected on 30 December:** for an urgent fix the text only had `--min-release-age=0`, which lets in more than the one package. It also did not mention workspaces, git dependencies, `npx` with an exception and Node 22.22.2.
 

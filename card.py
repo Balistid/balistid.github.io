@@ -10,9 +10,11 @@ HERE = Path(__file__).resolve().parent
 CARD = """<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="file://{here}/static/style.css">
 <style>
 :root {{ color-scheme: light; font-size: 30px; }}
+*, *::before, *::after {{ animation: none !important; }}
 body {{ display: block; }}
 .band {{ height: 630px; padding: 60px 70px; background: #f5a524; color: #0b2545; }}
-.band::before {{ right: -190px; bottom: -90px; width: 640px; background: #e48f09; }}
+.band::after {{ content: none; }}
+.band::before {{ left: auto; clip-path: none; right: -190px; bottom: -90px; width: 640px; background: #e48f09; }}
 .band > * {{ width: auto; margin: 0; }}
 .logo {{ display: block; width: 300px; margin-bottom: 60px; }}
 h1 {{ font-size: 78px; max-width: 930px; }}
