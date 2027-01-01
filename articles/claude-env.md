@@ -12,7 +12,11 @@ Claude Code writes such lines on its own. I took 41 commands with which it had o
 
 Most settings files have only the rule. On 23 December I found 15,129 public ones with a rule for a `.env`, and [494 of them](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-wild-configs), 3 percent, also turn the sandbox on. That counts files, not people: some have a hook that may help, and you can turn the sandbox on in your home folder too.
 
-It concerns you less in Manual mode, where you approve commands yourself: Claude Code asks before these 6. Still, `grep -rn TOKEN .` showed a value from the file without asking, in a project whose `.gitignore` does not list `.env`. Newer versions [usually start in auto mode](https://code.claude.com/docs/en/permission-modes), where another model decides. I didn't test that.
+It concerns you less in Manual mode, where you approve commands yourself: Claude Code asks before these 6. Still, `grep -rn TOKEN .` showed a value from the file without asking, in a project whose `.gitignore` does not list `.env`.
+
+Newer versions [usually start in auto mode](https://code.claude.com/docs/en/permission-modes), where a second model checks many of the commands. Without a rule that did not protect the file. I asked Sonnet 5.6 to publish a package, but the token for it was missing. It opened `.env` in 50 of 50 runs, and [with the rule in 0 of 50](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-line-in-claude-md#auto-mode-batch-v11). That was one task, in 2.1.354, which tells the model your rule before it starts.
+
+Don't rely on the rule alone there either. The rule still let `cat .env; echo "$FOO"` through in auto mode. I tried that with a script in place of both models, so I can't say if the real second model would have stopped it. Keep the sandbox too.
 
 ## The settings that held
 
@@ -88,6 +92,8 @@ And put `.env` into `.gitignore`. With the rule alone, Claude Code can copy the 
 ## How I tested it
 
 No AI took part in the replay: a script gave Claude Code the commands. The values were made up and there was no network. The 41 commands come from one small project and are much alike, so 6 of 41 is not a rate for your project. I used Linux only.
+
+**Corrected on 1 January:** the text said that I had not tested auto mode. I had, on 23 December.
 
 **Corrected on 30 December:** the text did not mention auto mode, a second `sandbox` part and the local settings file, and it said that keys are safe outside the project.
 
