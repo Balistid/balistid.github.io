@@ -50,20 +50,20 @@ Now npm 10 stops with `EBADENGINE`, in `npm install` and in `npm ci`. It does no
 
 If one of your dependencies comes from a git address, write `>=11.15.0`. Before that, npm can stop with `--min-release-age cannot be provided when using --before`.
 
-Leave the `engines` line out of a package that you publish. Your users would get the check too. There you can use [`devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#devengines), which your users do not get: `"devEngines": { "packageManager": { "name": "npm", "version": ">=11.10.0" } }`. npm 10.9 and newer stops there, in `npm run` too. Without the version it stops nothing, and npm 10.8 from Node 20 ignores all of it.
+Leave the `engines` line out of a package that you publish. Your users would get the check too. There you can use [`devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#devengines), which your users do not get: `"devEngines": { "packageManager": { "name": "npm", "version": ">=11.10.0" } }`. An old npm from 10.9 on stops there, in `npm run` and `npx` too. Without `version` it does nothing, and npm 10.8 from Node 20 ignores all of it.
 
 If your CI has an old npm, it now needs `npm install -g npm@11` as a step before `npm ci`, or the build fails with `EBADENGINE`.
 
 Do not check with `npm config get min-release-age`. npm 10.9.11, the newest npm 10, answers `7` and ignores it. npm 11.10.0 answers `null` and obeys it, 11.21.3 answers `7` and obeys it.
 
 ## If you have to stay on npm 10
-npm 10 does not know the new setting, but it has an older one that takes a date. When npm picks a version, this skips anything younger than seven days, for the dependencies of your dependencies too:
+npm 10 does not know the new setting, but it has an older one that takes a date. In bash or zsh, when npm picks a version, this skips anything younger than seven days, for the dependencies of your dependencies too:
 
 ```copy
 npm install --before="$(node -p 'new Date(Date.now()-6048e5).toISOString().slice(0,10)')"
 ```
 
-The part in the brackets prints the date, `6048e5` is seven days in milliseconds. With an empty date npm only prints a warning and takes the young version. In CI you can set `NPM_CONFIG_BEFORE` to the same date for the whole job. If that one is empty, npm doesn't even warn, so let the job fail when it is. Don't write a fixed date into `.npmrc`, it gets older every day. It does not check what is already in the lockfile either, and if only young versions fit, npm stops with `ETARGET`. Leave out the `engines` and `engine-strict` lines from above, they would stop npm 10. I tried it on Linux with npm 10.8.2 and 10.9.9.
+The part in the brackets prints the date, `6048e5` is seven days in milliseconds. With an empty date npm only prints a warning and takes the young version. In CI you can set `NPM_CONFIG_BEFORE` to the same date for the whole job. If that one is empty, npm doesn't even warn, so make the job fail if the date is empty. Don't write a fixed date into `.npmrc`, it gets older every day. It does not check what is already in the lockfile either, and if only young versions fit, npm stops with `ETARGET`. Leave out the `engines` and `engine-strict` lines from above, they would stop npm 10. I tried it on Linux with npm 10.8.2 and 10.9.9.
 
 ## Where a new npm still lets a young version in
 - **The lockfile.** `npm ci` normally installs what the lockfile says and does not check the age. A plain `npm install` does the same with a version that is already in there. So look at lockfile changes in review. If a young version is already in there, `npm update` with the setting on took it back to an older one when I tried it. If your `package.json` asks for the young version, it stops with `ETARGET` instead. Then the older version has to go in there first.
@@ -88,7 +88,7 @@ npm install --min-release-age-exclude=turbo --min-release-age-exclude='@turbo/*'
 npm ci
 ```
 
-Many packages keep their program for your system in a second package. If you name only the first, npm leaves the second out and doesn't say so. I tried `oxlint`: the install ended without an error, and then `oxlint` did not start. `npm ci` notices it and stops with `EUSAGE`, so run it before you commit. `npm view turbo@2.11.19 dependencies optionalDependencies` shows what comes with a package.
+Many packages ship the actual program in a separate package for each system. If you don't name those, npm leaves them out and doesn't say so. I tried `oxlint`: the install ended without an error, and then `oxlint` did not start. `npm ci` notices it and stops with `EUSAGE`, so run it before you commit. Then add the names that it lists as `Missing` and run both commands again. The names can look quite different: for `workerd` it is `@cloudflare/workerd-*`.
 
 Write the exact version. With a range or only a name, npm takes the newest one, even if it came out today. An exception for one version, like `name@version`, does not work.
 
@@ -113,7 +113,7 @@ With pnpm your own version can be new and it still happens: if `packageManager` 
 "engines": { "pnpm": ">=10.16.0" }
 ```
 
-pnpm 11 and newer wait one day by default, unless only a younger version fits. With `minimumReleaseAge` set, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under `minimumReleaseAgeExclude` in pnpm, `npmPreapprovedPackages` in Yarn or `minimumReleaseAgeExcludes` in Bun. In Bun, name the package for your system too, such as `@oxlint/binding-linux-x64-gnu`. Without it Bun installs the rest, says nothing, and the program doesn't start. Yarn waits a day since 4.15. `bunx` does not read the project's file. For it the setting belongs in `~/.bunfig.toml`, and a version it already has in its cache runs even then.
+pnpm 11 and newer wait one day by default, unless only a younger version fits. With `minimumReleaseAge` set, pnpm 11 and 12 also refuse a young version that is already in the lockfile, in CI too. For an urgent fix, name the package under `minimumReleaseAgeExclude` in pnpm, `npmPreapprovedPackages` in Yarn or `minimumReleaseAgeExcludes` in Bun. In Bun, also name the package for every system that your team and your CI use, such as `@oxlint/binding-linux-x64-gnu` and `@oxlint/binding-darwin-arm64`. A pattern like `@oxlint/*` does not work there. If one is missing, Bun says nothing and the program doesn't start on that system. Adding the name later is not enough: `bun remove` the package, then add it again. Yarn waits a day since 4.15. `bunx` does not read the project's file. For it the setting belongs in `~/.bunfig.toml`, and a version it already has in its cache runs even then.
 
 ## How I counted
 I found 5,612 public repositories with the npm setting turned on.
@@ -123,7 +123,7 @@ I found 5,612 public repositories with the npm setting turned on.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
 
-**Corrected on 1 January:** the command for an urgent fix named only the package itself, and npm could then leave a part of it out. The date for `--before` did not work on Alpine. Also, that most of the 697 projects run only `npm ci` in their workflows stood near the end, now it stands next to the number. New: why waiting helps, `devEngines`, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.
+**Corrected on 1 January:** the command for an urgent fix named only the package itself, and npm could then leave a part of it out. The date for `--before` did not work on Alpine. The note that most of the 697 projects run only `npm ci` moved up next to the number. New: why waiting helps, `devEngines`, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.
 
 **Corrected on 30 December:** for an urgent fix the text only had `--min-release-age=0`, which lets in more than the one package. It also did not mention workspaces, git dependencies, `npx` with an exception and Node 22.22.2.
 
