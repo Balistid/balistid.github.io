@@ -32,6 +32,16 @@ This is common. Of 2,203 public projects that set it and where I could tell the 
 
 npm 11.9 prints `Unknown project config "min-release-age"` and adds "This will stop working in the next major version of npm." That sounds as if it works today. It does not, npm 11.9 ignores the line. With the line in your home folder's `.npmrc`, it says `user config`. The update above fixes both.
 
+To see which of your workflows and Dockerfiles install with an old npm, run [this check](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age#check-your-own-project) on your project. It only reads files, and it needs Python with PyYAML:
+
+```copy
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
+git -C balistid-lab sparse-checkout set experiments/2026-12-23-release-age
+python3 balistid-lab/experiments/2026-12-23-release-age/check.py path/to/your/project
+```
+
+If it lists nothing, that is no proof. It doesn't see laptops, other CI systems, or what a script installs.
+
 ## Make an old npm stop
 The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In the `package.json` at the top of the project, with workspaces the root one, and if there is an `engines` already, put only the `npm` part into it:
 
@@ -122,6 +132,8 @@ I found 5,612 public repositories with the npm setting turned on.
 - **An old npm:** the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. I cannot see the laptops.
 
 [The data and the scripts, without project names](https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age). [Ravenstash](https://ravenstash.com/blog/minimum-release-age/) tested npm versions before me and has the settings for Python tools.
+
+**New on 2 January:** a check that you can run on your own project.
 
 **Corrected on 1 January:** the command for an urgent fix named only the package itself, and npm could then leave a part of it out. The date for `--before` did not work on Alpine. The note that most of the 697 projects run only `npm ci` moved up next to the number. New: why waiting helps, `devEngines`, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.
 

@@ -44,6 +44,12 @@
 
 <p>This is common. Of 2,203 public projects that set it and where I could tell the npm version, 697 use one that ignores it, in a build or with the Node version they name. In 477 of them the workflows install the project only with <code>npm ci</code>. That normally takes what the lockfile says and does not check the age, with any npm. There it matters which npm writes the lockfile, and I cannot see that.</p>
 <p>npm 11.9 prints <code>Unknown project config "min-release-age"</code> and adds "This will stop working in the next major version of npm." That sounds as if it works today. It does not, npm 11.9 ignores the line. With the line in your home folder's <code>.npmrc</code>, it says <code>user config</code>. The update above fixes both.</p>
+<p>To see which of your workflows and Dockerfiles install with an old npm, run <a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age#check-your-own-project">this check</a> on your project. It only reads files, and it needs Python with PyYAML:</p>
+<div class="copy"><pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
+git -C balistid-lab sparse-checkout set experiments/2026-12-23-release-age
+python3 balistid-lab/experiments/2026-12-23-release-age/check.py path/to/your/project
+</code></pre></div>
+<p>If it lists nothing, that is no proof. It doesn't see laptops, other CI systems, or what a script installs.</p>
 <h2>Make an old npm stop</h2>
 <p>The update helps only on the machine where you ran it. The next lines make an old npm stop in this project on every other machine too, for example in CI or on the laptop of a colleague. You need both, one alone does not stop anything. In the <code>package.json</code> at the top of the project, with workspaces the root one, and if there is an <code>engines</code> already, put only the <code>npm</code> part into it:</p>
 <div class="copy"><pre><code>&quot;engines&quot;: { &quot;npm&quot;: &quot;&gt;=11.10.0&quot; }
@@ -123,6 +129,7 @@ npm ci
 <li><strong>An old npm:</strong> the 697 of 2,203 count one project per owner. For 1,096 more owners I could not tell the version. Had they all gone one way, the share would be between 21 and 54 percent. I cannot see the laptops.</li>
 </ul>
 <p><a href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age">The data and the scripts, without project names</a>. <a href="https://ravenstash.com/blog/minimum-release-age/">Ravenstash</a> tested npm versions before me and has the settings for Python tools.</p>
+<p><strong>New on 2 January:</strong> a check that you can run on your own project.</p>
 <p><strong>Corrected on 1 January:</strong> the command for an urgent fix named only the package itself, and npm could then leave a part of it out. The date for <code>--before</code> did not work on Alpine. The note that most of the 697 projects run only <code>npm ci</code> moved up next to the number. New: why waiting helps, <code>devEngines</code>, what to do if you have to stay on npm 10, and old versions of pnpm and Bun. The title named npm 10.</p>
 <p><strong>Corrected on 30 December:</strong> for an urgent fix the text only had <code>--min-release-age=0</code>, which lets in more than the one package. It also did not mention workspaces, git dependencies, <code>npx</code> with an exception and Node 22.22.2.</p>
 <p><strong>Corrected on 26 December:</strong> the first version did not say that <code>npx</code> with an old npm is not stopped, and it gave 55 instead of 54 percent as the upper limit.</p>
